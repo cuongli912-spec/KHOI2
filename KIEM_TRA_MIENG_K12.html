@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra miệng trắc nghiệm · Vật lí 12 · Chương 3 (Từ trường &amp; Từ thông)</title>
+<style>
+:root{
+  --fs:22px;
+  --bg:#f3f7f9; --grid:#dde7ec; --ink:#10253f; --muted:#51657a; --card:#ffffff; --line:#c8d6df;
+  --margin:#d9483b; --formula:#eef5fb;
+  --ok:#e1f5e8; --okink:#126038; --bad:#fde8e6; --badink:#8c1d15; --warn:#fff4d4; --warnink:#734b00;
+  --l1:#167e68; --l2:#2361c7; --l3:#b96900; --l4:#852da0; --de:#0d738f;
+  --l1b:#e3f5ef; --l2b:#e5eefc; --l3b:#fdf1dd; --l4b:#f3e7f8; --deb:#e0f4f8;
+}
+[data-theme="dark"]{
+  --bg:#0c1622; --grid:#152638; --ink:#e8f0f8; --muted:#97abc0; --card:#142332; --line:#2a3f54;
+  --margin:#e06256; --formula:#1a2d42;
+  --ok:#143520; --okink:#8ee0af; --bad:#3f1b18; --badink:#f6ada6; --warn:#3c3114; --warnink:#f3d88e;
+  --l1:#4fcfb0; --l2:#7fb1ff; --l3:#f4b75d; --l4:#d89eed; --de:#56cfe1;
+  --l1b:#12312b; --l2b:#162a4a; --l3b:#3a2c12; --l4b:#2d1a38; --deb:#10303b;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{
+  margin:0; color:var(--ink); background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:1.5rem 1.5rem;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; line-height:1.55;
+}
+.topbar{
+  position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:6px; padding:6px 12px;
+  background:var(--card); border-bottom:2px solid var(--line); font-size:14px; overflow-x:auto; white-space:nowrap;
+}
+.topbar .brand{font-weight:800; color:var(--de); margin-right:auto; font-size:14px}
+.topbar button{
+  font:inherit; font-size:13px; padding:5px 10px; border:1px solid var(--line); background:var(--card);
+  color:var(--ink); border-radius:7px; cursor:pointer; font-weight:600;
+}
+.topbar button.danger{background:var(--margin); color:#fff; border-color:var(--margin)}
+.topbar button:hover{filter:brightness(1.06)}
+
+.wrap{max-width:68rem; margin:0 auto; padding:.9rem 1rem 3.5rem}
+.school-head{
+  background:var(--card); border:1px solid var(--line); border-left:7px solid var(--de);
+  border-radius:12px; padding:.75rem 1.05rem; margin-bottom:.85rem;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem;
+}
+.school-meta{font-size:.72rem; color:var(--muted); font-weight:600; letter-spacing:.02em}
+.school-title{font-size:1.15rem; font-weight:800; margin:.1rem 0; color:var(--ink)}
+.pill-stat{display:flex; gap:6px; flex-wrap:wrap}
+.badge{
+  display:inline-flex; align-items:center; gap:4px; font-size:.7rem; font-weight:700;
+  padding:.18rem .58rem; border-radius:99px; border:1px solid var(--line); background:var(--formula); color:var(--ink);
+}
+.b-lt{background:var(--l2b); color:var(--l2); border-color:var(--l2)}
+.b-hieu{background:var(--l1b); color:var(--l1); border-color:var(--l1)}
+.b-vd{background:var(--l3b); color:var(--l3); border-color:var(--l3)}
+.b-cd{background:var(--card); color:var(--muted)}
+
+.start-card, .result-card{
+  max-width:44rem; margin:1rem auto; background:var(--card); border:1.5px solid var(--line);
+  border-top:7px solid var(--de); border-radius:16px; padding:1.3rem 1.5rem;
+  box-shadow:0 6px 24px rgba(16,37,63,.07);
+}
+.start-card h2, .result-card h2{margin:.15rem 0 .45rem; font-size:1.25rem; color:var(--de)}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin:.9rem 0}
+.form-grid .full{grid-column:1 / -1}
+.field label{display:block; font-size:.78rem; font-weight:700; color:var(--muted); margin-bottom:.25rem}
+.field input, .field select{
+  width:100%; font:inherit; font-size:.9rem; padding:.5rem .7rem; border:1.5px solid var(--line);
+  border-radius:9px; background:var(--bg); color:var(--ink);
+}
+.field input:focus, .field select:focus{outline:none; border-color:var(--de); box-shadow:0 0 0 3px var(--deb)}
+.start-btn{
+  width:100%; font:inherit; font-size:1.05rem; font-weight:800; padding:.72rem 1.2rem;
+  border-radius:11px; border:none; background:var(--de); color:#fff; cursor:pointer;
+  margin-top:.5rem; letter-spacing:.02em;
+}
+[data-theme="dark"] .start-btn{color:#0c1622}
+.start-btn:hover{filter:brightness(1.08)}
+
+/* Thẻ kết quả chỉ hiện điểm */
+.result-card{text-align:center}
+.score-circle{
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+  min-width:11rem; padding:1rem 1.8rem; margin:.8rem 0; border-radius:18px;
+  background:var(--deb); border:3px solid var(--de);
+}
+.score-num{font-size:2.6rem; font-weight:900; line-height:1.1; color:var(--de)}
+.score-sub{font-size:.82rem; font-weight:700; color:var(--muted); margin-top:.2rem}
+.res-grid{
+  display:grid; grid-template-columns:repeat(3, 1fr); gap:.65rem; margin:1rem 0 1.2rem;
+}
+.res-box{
+  background:var(--formula); border:1px solid var(--line); border-radius:12px; padding:.65rem .5rem;
+}
+.res-box .rb-lbl{font-size:.72rem; font-weight:700; color:var(--muted)}
+.res-box .rb-val{font-size:1.2rem; font-weight:800; margin-top:.15rem}
+.res-info{
+  display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem 1.2rem;
+  font-size:.84rem; color:var(--ink); background:var(--bg); border:1px solid var(--line);
+  border-radius:10px; padding:.6rem .9rem; margin:.6rem 0;
+}
+.res-actions{display:flex; gap:.7rem; justify-content:center; flex-wrap:wrap; margin-top:1.1rem}
+
+.btn{
+  font:inherit; font-size:.82rem; padding:.42rem .95rem; border-radius:9px; border:1.5px solid var(--ink);
+  background:transparent; color:var(--ink); cursor:pointer; font-weight:700;
+}
+.btn.main{background:var(--de); color:#fff; border-color:var(--de)}
+[data-theme="dark"] .btn.main{color:#0c1622}
+.btn.danger{background:var(--margin); color:#fff; border-color:var(--margin)}
+.btn.ghost{border-color:var(--line)}
+
+.status-bar{
+  background:var(--deb); border:1.5px solid var(--de); border-radius:12px; padding:.55rem .95rem;
+  margin-bottom:.8rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; font-size:.82rem;
+}
+.timer-val{
+  font-family:ui-monospace,Consolas,monospace; font-weight:800; font-size:1.25rem;
+  padding:.18rem .65rem; border-radius:8px; background:var(--card); border:2px solid var(--de); color:var(--de);
+}
+.timer-val.low{color:var(--margin); border-color:var(--margin); animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+
+.qnav{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:.75rem}
+.qnum{
+  font:inherit; font-size:.76rem; font-weight:700; min-width:2.5rem; padding:.28rem .5rem;
+  border-radius:8px; border:1.5px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer;
+}
+.qnum.cur{background:var(--de); color:#fff; border-color:var(--de)}
+[data-theme="dark"] .qnum.cur{color:#0c1622}
+.qnum.picked{border-color:var(--l2); background:var(--l2b); color:var(--l2)}
+
+.qcard{
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem 1.2rem;
+  margin-bottom:.9rem; border-left:8px solid var(--de); box-shadow:0 2px 10px rgba(0,0,0,.04);
+}
+.qcard.t-lt{border-left-color:var(--l2)}
+.qcard.t-hieu{border-left-color:var(--l1)}
+.qcard.t-vd{border-left-color:var(--l3)}
+.qhead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:.5rem}
+.qtitle{font-weight:800; font-size:1.05rem}
+.qgrid{display:grid; grid-template-columns:1fr; gap:1rem; align-items:start}
+.qgrid.has-fig{grid-template-columns:minmax(0,1.25fr) minmax(14rem,.95fr)}
+.qstem{font-size:1rem}
+.figbox{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:.45rem; text-align:center}
+.figbox svg{max-width:100%; height:auto; display:block; margin:0 auto}
+
+.mcq-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:.85rem 0 .2rem}
+.mcq-btn{
+  font:inherit; font-weight:800; min-width:3.4rem; padding:.42rem 1.05rem; border-radius:10px;
+  border:2px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer;
+}
+.mcq-btn:hover{border-color:var(--l2)}
+.mcq-btn.sel{background:var(--l2); border-color:var(--l2); color:#fff}
+[data-theme="dark"] .mcq-btn.sel{color:#0c1622}
+
+.slide-nav{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:.6rem}
+
+/* SVG theme classes */
+svg .ln{stroke:var(--ink); stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round}
+svg .ln-t{stroke:var(--ink); stroke-width:1; fill:none}
+svg .ln-d{stroke:var(--muted); stroke-width:1.5; fill:none; stroke-dasharray:5 4}
+svg .gr{stroke:var(--line); stroke-width:1; fill:none}
+svg .vec{stroke-width:3; fill:none; stroke-linecap:round}
+svg .tx{fill:var(--ink); font-size:14px; font-family:inherit}
+svg .tx-s{fill:var(--muted); font-size:12px; font-family:inherit}
+svg .tx-b{font-weight:700}
+svg .tx-c{text-anchor:middle} svg .tx-r{text-anchor:end}
+svg .f-w{fill:var(--card)} svg .f-i{fill:var(--ink)} svg .f-n{fill:none}
+svg .f-a{fill:var(--l2b)} svg .f-b{fill:var(--l3b)} svg .f-c{fill:var(--l1b)} svg .f-d{fill:var(--l4b)} svg .f-g{fill:var(--formula)}
+svg .c-b{stroke:var(--l2)} svg .c-r{stroke:var(--margin)} svg .c-g{stroke:var(--l1)} svg .c-o{stroke:var(--l3)} svg .c-p{stroke:var(--l4)}
+svg .t-b{fill:var(--l2)} svg .t-r{fill:var(--margin)} svg .t-g{fill:var(--l1)} svg .t-o{fill:var(--l3)} svg .t-p{fill:var(--l4)}
+svg .dot-b{fill:var(--l2)} svg .dot-r{fill:var(--margin)} svg .dot-g{fill:var(--l1)} svg .dot-o{fill:var(--l3)} svg .dot-p{fill:var(--l4)}
+#mk path{stroke:none} #mk .k-i{fill:var(--ink)} #mk .k-b{fill:var(--l2)} #mk .k-r{fill:var(--margin)} #mk .k-g{fill:var(--l1)} #mk .k-o{fill:var(--l3)} #mk .k-p{fill:var(--l4)}
+
+@media (max-width:820px){ .qgrid.has-fig, .form-grid, .res-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="topbar" id="topbar" role="toolbar"></div>
+
+<svg id="mk" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="m-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="k-i" d="M0 0L10 5L0 10z"/></marker>
+<marker id="m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="k-b" d="M0 0L10 5L0 10z"/></marker>
+<marker id="m-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="k-r" d="M0 0L10 5L0 10z"/></marker>
+<marker id="m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="k-g" d="M0 0L10 5L0 10z"/></marker>
+<marker id="m-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="k-o" d="M0 0L10 5L0 10z"/></marker>
+<marker id="m-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="k-p" d="M0 0L10 5L0 10z"/></marker>
+</defs></svg>
+
+<div class="wrap" id="app"></div>
+
+<script id="bank-json" type="application/json">{"meta": {"truong": "TRƯỜNG THPT PHẠM THÀNH TRUNG", "to": "TỔ VẬT LÝ - CÔNG NGHỆ", "gv": "TRẦN VIỆT CƯỜNG", "tieu_de": "KIỂM TRA MIỆNG TRẮC NGHIỆM · VẬT LÍ 12 · CHƯƠNG 3 (TỪ TRƯỜNG & TỪ THÔNG)", "nam_hoc": "2026 – 2027", "cau_truc": {"ly_thuyet_biet": 7, "hieu": 2, "van_dung": 1}, "hinh_thuc": "10 câu trắc nghiệm 4 phương án (7 LT Biết · 2 BT Hiểu · 1 BT Vận dụng)"}, "chu_de": {"tt1": "Từ trường & Lực từ", "tt2": "Từ thông & Cảm ứng điện từ"}, "ly_thuyet": [{"id": "C3-LT-01", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Tương tác nào sau đây KHÔNG phải là tương tác từ?<br>A. Tương tác giữa hai nam châm đặt gần nhau.<br>B. Tương tác giữa hai dây dẫn mang dòng điện.<br>C. Tương tác giữa nam châm và dây dẫn mang dòng điện.<br>D. Tương tác giữa hai điện tích đứng yên đặt trong chân không.", "hinh": "<svg viewBox=\"0 0 420 185\" role=\"img\" aria-label=\"Đường sức từ của nam châm thẳng đi ra từ cực Bắc N và đi vào cực Nam S\" xmlns=\"http://www.w3.org/2000/svg\"><rect class=\"ln f-b\" x=\"140\" y=\"72\" width=\"70\" height=\"36\"/><rect class=\"ln f-a\" x=\"210\" y=\"72\" width=\"70\" height=\"36\"/><text class=\"tx tx-c tx-b t-r\" x=\"175\" y=\"96\">N<\/text><text class=\"tx tx-c tx-b t-b\" x=\"245\" y=\"96\">S<\/text><path class=\"ln c-b\" d=\"M 140 80 C 65 8, 355 8, 280 80\" marker-end=\"url(#m-b)\"/><path class=\"ln c-b\" d=\"M 140 100 C 65 172, 355 172, 280 100\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"138\" y1=\"90\" x2=\"78\" y2=\"90\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"342\" y1=\"90\" x2=\"284\" y2=\"90\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-c tx-s\" x=\"210\" y=\"174\">Đường sức từ: đi ra ở cực Bắc (N), đi vào ở cực Nam (S)<\/text><\/svg>", "dap_an": "D"}, {"id": "C3-LT-02", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Từ trường là dạng vật chất tồn tại trong không gian và tác dụng lực từ lên<br>A. mọi vật có khối lượng đặt trong nó.<br>B. nam châm hoặc dòng điện đặt trong nó.<br>C. các điện tích đứng yên đặt trong nó.<br>D. mọi vật dẫn trung hòa điện không có dòng điện.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-03", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Ở bên ngoài một thanh nam châm thẳng, các đường sức từ có chiều như thế nào?<br>A. Đi ra ở cực Bắc (N) và đi vào ở cực Nam (S).<br>B. Đi ra ở cực Nam (S) và đi vào ở cực Bắc (N).<br>C. Đi thẳng từ giữa thanh nam châm ra vô cùng.<br>D. Luôn vuông góc với trục của thanh nam châm.", "hinh": "<svg viewBox=\"0 0 420 185\" role=\"img\" aria-label=\"Đường sức từ của nam châm thẳng đi ra từ cực Bắc N và đi vào cực Nam S\" xmlns=\"http://www.w3.org/2000/svg\"><rect class=\"ln f-b\" x=\"140\" y=\"72\" width=\"70\" height=\"36\"/><rect class=\"ln f-a\" x=\"210\" y=\"72\" width=\"70\" height=\"36\"/><text class=\"tx tx-c tx-b t-r\" x=\"175\" y=\"96\">N<\/text><text class=\"tx tx-c tx-b t-b\" x=\"245\" y=\"96\">S<\/text><path class=\"ln c-b\" d=\"M 140 80 C 65 8, 355 8, 280 80\" marker-end=\"url(#m-b)\"/><path class=\"ln c-b\" d=\"M 140 100 C 65 172, 355 172, 280 100\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"138\" y1=\"90\" x2=\"78\" y2=\"90\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"342\" y1=\"90\" x2=\"284\" y2=\"90\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-c tx-s\" x=\"210\" y=\"174\">Đường sức từ: đi ra ở cực Bắc (N), đi vào ở cực Nam (S)<\/text><\/svg>", "dap_an": "A"}, {"id": "C3-LT-04", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Tính chất nào sau đây KHÔNG đúng với đường sức từ?<br>A. Qua mỗi điểm trong không gian chỉ vẽ được một đường sức từ.<br>B. Các đường sức từ là những đường cong khép kín hoặc vô hạn ở hai đầu.<br>C. Nơi nào từ trường mạnh hơn thì các đường sức từ vẽ mau hơn.<br>D. Hai đường sức từ có thể cắt nhau tại một điểm có từ trường mạnh.", "hinh": "", "dap_an": "D"}, {"id": "C3-LT-05", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Từ trường đều là từ trường có các đường sức từ là những đường<br>A. tròn đồng tâm cách đều nhau.<br>B. thẳng song song, cùng chiều và cách đều nhau.<br>C. cong khép kín có độ dày thay đổi dần.<br>D. thẳng đồng quy tại một điểm.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-06", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Đơn vị của cảm ứng từ B trong hệ đơn vị quốc tế (SI) là gì?<br>A. Vêbe (Wb).<br>B. Ampe (A).<br>C. Tesla (T).<br>D. Vôn (V).", "hinh": "", "dap_an": "C"}, {"id": "C3-LT-07", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Độ lớn lực từ F tác dụng lên một đoạn dây dẫn thẳng dài L mang dòng điện cường độ I đặt trong từ trường đều B hợp với vectơ cảm ứng từ một góc α được xác định bằng công thức nào?<br>A. F = B · I · L · sin α.<br>B. F = B · I · L · cos α.<br>C. F = B · I · L · tan α.<br>D. F = B · I / (L · sin α).", "hinh": "", "dap_an": "A"}, {"id": "C3-LT-08", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Để xác định chiều của lực từ tác dụng lên một đoạn dây dẫn thẳng mang dòng điện đặt trong từ trường đều, người ta dùng quy tắc nào?<br>A. Quy tắc bàn tay phải.<br>B. Quy tắc bàn tay trái.<br>C. Quy tắc cái đinh ốc.<br>D. Quy tắc hình bình hành.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-09", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Phương của lực từ tác dụng lên một đoạn dây dẫn mang dòng điện đặt trong từ trường đều luôn<br>A. song song với dòng điện và vuông góc với cảm ứng từ.<br>B. song song với cảm ứng từ và vuông góc với dòng điện.<br>C. vuông góc với mặt phẳng chứa đoạn dây dẫn và vectơ cảm ứng từ.<br>D. trùng với đường sức từ đi qua đoạn dây dẫn.", "hinh": "", "dap_an": "C"}, {"id": "C3-LT-10", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Lực từ tác dụng lên một đoạn dây dẫn mang dòng điện đặt trong từ trường đều bằng không khi đoạn dây dẫn đặt<br>A. vuông góc với các đường sức từ.<br>B. song song với các đường sức từ.<br>C. hợp với các đường sức từ góc nhọn.<br>D. hợp với các đường sức từ góc tù.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-11", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Từ trường của một dòng điện chạy trong dây dẫn thẳng dài có các đường sức từ là những đường<br>A. thẳng song song với dây dẫn.<br>B. tròn đồng tâm nằm trong mặt phẳng vuông góc với dây dẫn, tâm nằm trên dây dẫn.<br>C. elip nằm trong mặt phẳng chứa dây dẫn.<br>D. xoắn ốc chạy dọc theo dây dẫn.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-12", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Để xác định chiều của đường sức từ do dòng điện thẳng dài gây ra, ta áp dụng quy tắc nào?<br>A. Quy tắc bàn tay trái.<br>B. Quy tắc nắm tay phải.<br>C. Quy tắc đòn bẩy.<br>D. Quy tắc tổng hợp lực.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-13", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Cảm ứng từ B tại một điểm trong từ trường đặc trưng cho từ trường về phương diện nào?<br>A. Tác dụng nhiệt của dòng điện.<br>B. Tác dụng lực từ tại điểm đó.<br>C. Tác dụng quang học tại điểm đó.<br>D. Năng lượng cơ học của nam châm.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-14", "nhom": "ly_thuyet", "bai": "tt1", "muc_do": "NB", "de": "Hình ảnh các mạt sắt rắc trên tấm bìa phẳng đặt trong từ trường (từ phổ) cho phép ta nhận biết trực quan điều gì?<br>A. Hình dạng của các đường sức từ.<br>B. Giá trị điện trở của nam châm.<br>C. Khối lượng riêng của thanh nam châm.<br>D. Nhiệt độ của vùng không gian có từ trường.", "hinh": "", "dap_an": "A"}, {"id": "C3-LT-15", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Biểu thức tính từ thông Φ gửi qua một khung dây phẳng có N vòng dây, diện tích mỗi vòng là S đặt trong từ trường đều B, với α là góc hợp bởi vectơ cảm ứng từ B⃗ và vectơ pháp tuyến n⃗ của mặt phẳng khung dây là<br>A. Φ = N · B · S · sin α.<br>B. Φ = N · B · S · cos α.<br>C. Φ = B · S / (N · cos α).<br>D. Φ = N · B · S · tan α.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-16", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Đơn vị đo của từ thông Φ trong hệ đơn vị quốc tế (SI) là gì?<br>A. Tesla (T).<br>B. Vêbe (Wb).<br>C. Vôn (V).<br>D. Jun (J).", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-17", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Từ thông gửi qua một diện tích S đặt trong từ trường đều có giá trị bằng không khi vectơ cảm ứng từ B⃗<br>A. vuông góc với mặt phẳng diện tích S.<br>B. song song với mặt phẳng diện tích S.<br>C. cùng chiều với vectơ pháp tuyến n⃗.<br>D. ngược chiều với vectơ pháp tuyến n⃗.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-18", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Điều kiện để xuất hiện dòng điện cảm ứng trong một mạch kín là gì?<br>A. Mạch kín đặt cố định trong một từ trường đều không đổi.<br>B. Từ thông gửi qua mạch kín đó biến thiên theo thời gian.<br>C. Mạch kín đặt gần một vật nhiễm điện đứng yên.<br>D. Mạch kín có điện trở rất lớn đặt trong từ trường mạnh.", "hinh": "<svg viewBox=\"0 0 420 178\" role=\"img\" aria-label=\"Đưa nam châm lại gần ống dây kín làm xuất hiện dòng điện cảm ứng\" xmlns=\"http://www.w3.org/2000/svg\"><rect class=\"ln f-a\" x=\"30\" y=\"62\" width=\"55\" height=\"36\"/><rect class=\"ln f-b\" x=\"85\" y=\"62\" width=\"55\" height=\"36\"/><text class=\"tx tx-c tx-b t-b\" x=\"57\" y=\"86\">S<\/text><text class=\"tx tx-c tx-b t-r\" x=\"112\" y=\"86\">N<\/text><line class=\"vec c-r\" x1=\"146\" y1=\"80\" x2=\"196\" y2=\"80\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-c tx-b t-r\" x=\"170\" y=\"68\">v⃗<\/text><rect class=\"ln f-g\" x=\"212\" y=\"48\" width=\"110\" height=\"64\"/><line class=\"ln c-o\" x1=\"228\" y1=\"48\" x2=\"236\" y2=\"112\"/><line class=\"ln c-o\" x1=\"246\" y1=\"48\" x2=\"254\" y2=\"112\"/><line class=\"ln c-o\" x1=\"264\" y1=\"48\" x2=\"272\" y2=\"112\"/><line class=\"ln c-o\" x1=\"282\" y1=\"48\" x2=\"290\" y2=\"112\"/><line class=\"ln c-o\" x1=\"300\" y1=\"48\" x2=\"308\" y2=\"112\"/><line class=\"ln\" x1=\"228\" y1=\"112\" x2=\"228\" y2=\"148\"/><line class=\"ln\" x1=\"308\" y1=\"112\" x2=\"308\" y2=\"148\"/><line class=\"ln\" x1=\"228\" y1=\"148\" x2=\"308\" y2=\"148\"/><circle class=\"ln f-w\" cx=\"268\" cy=\"148\" r=\"18\"/><text class=\"tx tx-c tx-b t-b\" x=\"268\" y=\"153\">G<\/text><text class=\"tx tx-c tx-b t-r\" x=\"365\" y=\"84\">ΔΦ ≠ 0<\/text><text class=\"tx tx-c tx-s\" x=\"365\" y=\"104\">→ có I_c<\/text><\/svg>", "dap_an": "B"}, {"id": "C3-LT-19", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Theo định luật Lenz, dòng điện cảm ứng xuất hiện trong mạch kín có chiều sao cho từ trường do nó sinh ra có tác dụng<br>A. tăng cường sự biến thiên của từ thông ban đầu.<br>B. chống lại sự biến thiên của từ thông ban đầu qua mạch kín.<br>C. luôn cùng chiều với từ trường ban đầu.<br>D. luôn ngược chiều với từ trường ban đầu.", "hinh": "<svg viewBox=\"0 0 420 178\" role=\"img\" aria-label=\"Đưa nam châm lại gần ống dây kín làm xuất hiện dòng điện cảm ứng\" xmlns=\"http://www.w3.org/2000/svg\"><rect class=\"ln f-a\" x=\"30\" y=\"62\" width=\"55\" height=\"36\"/><rect class=\"ln f-b\" x=\"85\" y=\"62\" width=\"55\" height=\"36\"/><text class=\"tx tx-c tx-b t-b\" x=\"57\" y=\"86\">S<\/text><text class=\"tx tx-c tx-b t-r\" x=\"112\" y=\"86\">N<\/text><line class=\"vec c-r\" x1=\"146\" y1=\"80\" x2=\"196\" y2=\"80\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-c tx-b t-r\" x=\"170\" y=\"68\">v⃗<\/text><rect class=\"ln f-g\" x=\"212\" y=\"48\" width=\"110\" height=\"64\"/><line class=\"ln c-o\" x1=\"228\" y1=\"48\" x2=\"236\" y2=\"112\"/><line class=\"ln c-o\" x1=\"246\" y1=\"48\" x2=\"254\" y2=\"112\"/><line class=\"ln c-o\" x1=\"264\" y1=\"48\" x2=\"272\" y2=\"112\"/><line class=\"ln c-o\" x1=\"282\" y1=\"48\" x2=\"290\" y2=\"112\"/><line class=\"ln c-o\" x1=\"300\" y1=\"48\" x2=\"308\" y2=\"112\"/><line class=\"ln\" x1=\"228\" y1=\"112\" x2=\"228\" y2=\"148\"/><line class=\"ln\" x1=\"308\" y1=\"112\" x2=\"308\" y2=\"148\"/><line class=\"ln\" x1=\"228\" y1=\"148\" x2=\"308\" y2=\"148\"/><circle class=\"ln f-w\" cx=\"268\" cy=\"148\" r=\"18\"/><text class=\"tx tx-c tx-b t-b\" x=\"268\" y=\"153\">G<\/text><text class=\"tx tx-c tx-b t-r\" x=\"365\" y=\"84\">ΔΦ ≠ 0<\/text><text class=\"tx tx-c tx-s\" x=\"365\" y=\"104\">→ có I_c<\/text><\/svg>", "dap_an": "B"}, {"id": "C3-LT-20", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Theo định luật Faraday về cảm ứng điện từ, độ lớn của suất điện động cảm ứng xuất hiện trong mạch kín tỉ lệ với đại lượng nào?<br>A. Giá trị của từ thông qua mạch.<br>B. Tốc độ biến thiên của từ thông qua mạch.<br>C. Điện trở của mạch kín.<br>D. Khối lượng của khung dây dẫn.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-21", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Biểu thức tính suất điện động cảm ứng trong một mạch kín theo định luật Faraday (kể cả dấu theo định luật Lenz) là<br>A. e<sub>c<\/sub> = − ΔΦ / Δt.<br>B. e<sub>c<\/sub> = ΔΦ · Δt.<br>C. e<sub>c<\/sub> = Δt / ΔΦ.<br>D. e<sub>c<\/sub> = − Φ · Δt.", "hinh": "", "dap_an": "A"}, {"id": "C3-LT-22", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Từ thông là một đại lượng vật lí có tính chất nào sau đây?<br>A. Đại lượng vectơ luôn hướng theo cảm ứng từ.<br>B. Đại lượng vô hướng, có thể dương, âm hoặc bằng không.<br>C. Đại lượng vô hướng và luôn luôn dương.<br>D. Đại lượng vectơ vuông góc với mặt phẳng khung dây.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-23", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Nguyên tắc hoạt động của máy phát điện xoay chiều dựa trên hiện tượng vật lí nào?<br>A. Hiện tượng nhiễm điện do cọ xát.<br>B. Hiện tượng cảm ứng điện từ.<br>C. Hiện tượng giãn nở vì nhiệt.<br>D. Hiện tượng khúc xạ ánh sáng.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-24", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Trong máy biến áp lí tưởng, hiện tượng vật lí cơ bản giúp truyền năng lượng điện từ cuộn sơ cấp sang cuộn thứ cấp là<br>A. hiện tượng cảm ứng điện từ.<br>B. hiện tượng dẫn điện trực tiếp qua lõi sắt.<br>C. hiện tượng phát xạ nhiệt electron.<br>D. hiện tượng tĩnh điện.", "hinh": "", "dap_an": "A"}, {"id": "C3-LT-25", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Một dòng điện xoay chiều có cường độ cực đại I<sub>0<\/sub> thì cường độ dòng điện hiệu dụng I liên hệ với I<sub>0<\/sub> bởi hệ thức nào?<br>A. I = I<sub>0<\/sub> / √2.<br>B. I = I<sub>0<\/sub> · √2.<br>C. I = 2 · I<sub>0<\/sub>.<br>D. I = I<sub>0<\/sub> / 2.", "hinh": "", "dap_an": "A"}, {"id": "C3-LT-26", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Bếp từ hoạt động dựa trên ứng dụng của hiện tượng nào sau đây?<br>A. Hiện tượng cảm ứng điện từ sinh ra dòng điện Foucault làm nóng đáy nồi kim loại.<br>B. Hiện tượng dẫn nhiệt trực tiếp từ dây đốt nóng sang mặt kính.<br>C. Hiện tượng bức xạ tia hồng ngoại từ sợi đốt vonfram.<br>D. Hiện tượng phản xạ toàn phần của sóng âm.", "hinh": "", "dap_an": "A"}, {"id": "C3-LT-27", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Dòng điện cảm ứng xuất hiện trong một mạch kín chỉ tồn tại trong khoảng thời gian nào?<br>A. Mãi mãi sau khi đưa nam châm lại gần mạch kín.<br>B. Chỉ trong khoảng thời gian từ thông qua mạch kín đang biến thiên.<br>C. Khi từ thông qua mạch kín đạt giá trị cực đại và không đổi.<br>D. Khi mạch kín bị ngắt hở và đặt trong từ trường đều.", "hinh": "", "dap_an": "B"}, {"id": "C3-LT-28", "nhom": "ly_thuyet", "bai": "tt2", "muc_do": "NB", "de": "Độ lớn suất điện động cảm ứng xuất hiện trong một thanh kim loại dài L chuyển động thẳng đều với vận tốc v vuông góc với thanh và vuông góc với các đường sức từ của từ trường đều B là<br>A. |e<sub>c<\/sub>| = B · L · v.<br>B. |e<sub>c<\/sub>| = B · L / v.<br>C. |e<sub>c<\/sub>| = B · v / L.<br>D. |e<sub>c<\/sub>| = L · v / B.", "hinh": "", "dap_an": "A"}], "hieu": [{"id": "C3-BTH-01", "nhom": "hieu", "bai": "tt1", "muc_do": "TH", "de": "Một đoạn dây dẫn thẳng dài L = 0,5 m mang dòng điện cường độ I = 4 A đặt vuông góc với các đường sức từ của một từ trường đều có cảm ứng từ B = 0,2 T. Tính độ lớn lực từ F tác dụng lên đoạn dây dẫn.<br>A. 0,2 N.<br>B. 0,4 N.<br>C. 0,8 N.<br>D. 1,6 N.", "hinh": "<svg viewBox=\"0 0 420 175\" role=\"img\" aria-label=\"Đoạn dây dẫn mang dòng điện đặt trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"vec c-b\" x1=\"30\" y1=\"36\" x2=\"220\" y2=\"36\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"72\" x2=\"220\" y2=\"72\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"108\" x2=\"220\" y2=\"108\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"144\" x2=\"220\" y2=\"144\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"198\" y=\"28\">B⃗<\/text><line class=\"vec c-r\" x1=\"125\" y1=\"28\" x2=\"125\" y2=\"152\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-b t-r\" x=\"138\" y=\"52\">I<\/text><rect class=\"ln f-w\" x=\"240\" y=\"26\" width=\"162\" height=\"132\"/><text class=\"tx tx-c tx-b t-b\" x=\"321\" y=\"52\">B = 0,2 T<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"76\">I = 4 A<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"98\">L = 0,5 m<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"120\">α = 90°<\/text><text class=\"tx tx-c tx-b t-r\" x=\"321\" y=\"146\">F = ? N<\/text><\/svg>", "dap_an": "B"}, {"id": "C3-BTH-02", "nhom": "hieu", "bai": "tt1", "muc_do": "TH", "de": "Một đoạn dây dẫn dài L = 40 cm có dòng điện cường độ I = 5 A chạy qua, đặt trong từ trường đều có cảm ứng từ B = 0,3 T sao cho dây dẫn hợp với vectơ cảm ứng từ góc α = 30°. Tính độ lớn lực từ tác dụng lên đoạn dây.<br>A. 0,3 N.<br>B. 0,6 N.<br>C. 0,52 N.<br>D. 0,15 N.", "hinh": "<svg viewBox=\"0 0 420 175\" role=\"img\" aria-label=\"Đoạn dây dẫn mang dòng điện đặt trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"vec c-b\" x1=\"30\" y1=\"36\" x2=\"220\" y2=\"36\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"72\" x2=\"220\" y2=\"72\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"108\" x2=\"220\" y2=\"108\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"144\" x2=\"220\" y2=\"144\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"198\" y=\"28\">B⃗<\/text><line class=\"vec c-r\" x1=\"85\" y1=\"145\" x2=\"165\" y2=\"35\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-b t-r\" x=\"155\" y=\"52\">I<\/text><text class=\"tx tx-b t-o\" x=\"142\" y=\"102\">α<\/text><rect class=\"ln f-w\" x=\"240\" y=\"26\" width=\"162\" height=\"132\"/><text class=\"tx tx-c tx-b t-b\" x=\"321\" y=\"52\">B = 0,3 T<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"76\">I = 5 A<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"98\">L = 40 cm<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"120\">α = 30°<\/text><text class=\"tx tx-c tx-b t-r\" x=\"321\" y=\"146\">F = ? N<\/text><\/svg>", "dap_an": "A"}, {"id": "C3-BTH-03", "nhom": "hieu", "bai": "tt1", "muc_do": "TH", "de": "Một đoạn dây dẫn thẳng dài L = 25 cm mang dòng điện I = 6 A đặt vuông góc với các đường sức từ trong một từ trường đều thì chịu lực từ có độ lớn F = 0,75 N. Tính độ lớn cảm ứng từ B của từ trường.<br>A. 0,25 T.<br>B. 0,40 T.<br>C. 0,50 T.<br>D. 1,00 T.", "hinh": "<svg viewBox=\"0 0 420 175\" role=\"img\" aria-label=\"Đoạn dây dẫn mang dòng điện đặt trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"vec c-b\" x1=\"30\" y1=\"36\" x2=\"220\" y2=\"36\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"72\" x2=\"220\" y2=\"72\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"108\" x2=\"220\" y2=\"108\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"144\" x2=\"220\" y2=\"144\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"198\" y=\"28\">B⃗<\/text><line class=\"vec c-r\" x1=\"125\" y1=\"28\" x2=\"125\" y2=\"152\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-b t-r\" x=\"138\" y=\"52\">I<\/text><rect class=\"ln f-w\" x=\"240\" y=\"26\" width=\"162\" height=\"132\"/><text class=\"tx tx-c tx-b t-b\" x=\"321\" y=\"52\">B = ? T<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"76\">I = 6 A<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"98\">L = 25 cm<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"120\">α = 90°<\/text><text class=\"tx tx-c tx-b t-r\" x=\"321\" y=\"146\">F = 0,75 N<\/text><\/svg>", "dap_an": "C"}, {"id": "C3-BTH-04", "nhom": "hieu", "bai": "tt1", "muc_do": "TH", "de": "Một đoạn dây dẫn dài L = 0,8 m đặt trong từ trường đều B = 0,25 T vuông góc với đường sức từ, chịu tác dụng của lực từ F = 0,6 N. Tính cường độ dòng điện I chạy qua đoạn dây.<br>A. 1,5 A.<br>B. 2,0 A.<br>C. 2,5 A.<br>D. 3,0 A.", "hinh": "<svg viewBox=\"0 0 420 175\" role=\"img\" aria-label=\"Đoạn dây dẫn mang dòng điện đặt trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"vec c-b\" x1=\"30\" y1=\"36\" x2=\"220\" y2=\"36\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"72\" x2=\"220\" y2=\"72\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"108\" x2=\"220\" y2=\"108\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"144\" x2=\"220\" y2=\"144\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"198\" y=\"28\">B⃗<\/text><line class=\"vec c-r\" x1=\"125\" y1=\"28\" x2=\"125\" y2=\"152\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-b t-r\" x=\"138\" y=\"52\">I<\/text><rect class=\"ln f-w\" x=\"240\" y=\"26\" width=\"162\" height=\"132\"/><text class=\"tx tx-c tx-b t-b\" x=\"321\" y=\"52\">B = 0,25 T<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"76\">I = ? A<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"98\">L = 0,8 m<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"120\">α = 90°<\/text><text class=\"tx tx-c tx-b t-r\" x=\"321\" y=\"146\">F = 0,6 N<\/text><\/svg>", "dap_an": "D"}, {"id": "C3-BTH-05", "nhom": "hieu", "bai": "tt1", "muc_do": "TH", "de": "Một đoạn dây dẫn thẳng mang dòng điện I = 2,5 A đặt trong từ trường đều B = 0,4 T hợp với đường sức từ góc 30°. Biết lực từ tác dụng lên dây là F = 0,3 N. Tính chiều dài L của đoạn dây dẫn.<br>A. 0,3 m.<br>B. 0,6 m.<br>C. 0,9 m.<br>D. 1,2 m.", "hinh": "<svg viewBox=\"0 0 420 175\" role=\"img\" aria-label=\"Đoạn dây dẫn mang dòng điện đặt trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"vec c-b\" x1=\"30\" y1=\"36\" x2=\"220\" y2=\"36\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"72\" x2=\"220\" y2=\"72\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"108\" x2=\"220\" y2=\"108\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"144\" x2=\"220\" y2=\"144\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"198\" y=\"28\">B⃗<\/text><line class=\"vec c-r\" x1=\"85\" y1=\"145\" x2=\"165\" y2=\"35\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-b t-r\" x=\"155\" y=\"52\">I<\/text><text class=\"tx tx-b t-o\" x=\"142\" y=\"102\">α<\/text><rect class=\"ln f-w\" x=\"240\" y=\"26\" width=\"162\" height=\"132\"/><text class=\"tx tx-c tx-b t-b\" x=\"321\" y=\"52\">B = 0,4 T<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"76\">I = 2,5 A<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"98\">L = ? m<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"120\">α = 30°<\/text><text class=\"tx tx-c tx-b t-r\" x=\"321\" y=\"146\">F = 0,3 N<\/text><\/svg>", "dap_an": "B"}, {"id": "C3-BTH-06", "nhom": "hieu", "bai": "tt1", "muc_do": "TH", "de": "Một đoạn dây dẫn dài L = 0,5 m mang dòng điện I = 4 A đặt trong từ trường đều B = 0,4 T hợp với đường sức từ góc α = 60°. Tính độ lớn lực từ tác dụng lên đoạn dây (làm tròn đến 2 chữ số thập phân).<br>A. 0,40 N.<br>B. 0,56 N.<br>C. 0,69 N.<br>D. 0,80 N.", "hinh": "<svg viewBox=\"0 0 420 175\" role=\"img\" aria-label=\"Đoạn dây dẫn mang dòng điện đặt trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"vec c-b\" x1=\"30\" y1=\"36\" x2=\"220\" y2=\"36\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"72\" x2=\"220\" y2=\"72\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"108\" x2=\"220\" y2=\"108\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"144\" x2=\"220\" y2=\"144\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"198\" y=\"28\">B⃗<\/text><line class=\"vec c-r\" x1=\"85\" y1=\"145\" x2=\"165\" y2=\"35\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-b t-r\" x=\"155\" y=\"52\">I<\/text><text class=\"tx tx-b t-o\" x=\"142\" y=\"102\">α<\/text><rect class=\"ln f-w\" x=\"240\" y=\"26\" width=\"162\" height=\"132\"/><text class=\"tx tx-c tx-b t-b\" x=\"321\" y=\"52\">B = 0,4 T<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"76\">I = 4 A<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"98\">L = 0,5 m<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"120\">α = 60°<\/text><text class=\"tx tx-c tx-b t-r\" x=\"321\" y=\"146\">F = ? N<\/text><\/svg>", "dap_an": "C"}, {"id": "C3-BTH-07", "nhom": "hieu", "bai": "tt1", "muc_do": "TH", "de": "Đặt đoạn dây dẫn dài L = 0,5 m mang dòng điện I = 2 A trong từ trường đều B = 0,4 T thì lực từ tác dụng lên dây có độ lớn F = 0,2 N. Tính góc nhọn α hợp bởi đoạn dây và vectơ cảm ứng từ B⃗.<br>A. 30°.<br>B. 45°.<br>C. 60°.<br>D. 90°.", "hinh": "<svg viewBox=\"0 0 420 175\" role=\"img\" aria-label=\"Đoạn dây dẫn mang dòng điện đặt trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"vec c-b\" x1=\"30\" y1=\"36\" x2=\"220\" y2=\"36\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"72\" x2=\"220\" y2=\"72\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"108\" x2=\"220\" y2=\"108\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"144\" x2=\"220\" y2=\"144\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"198\" y=\"28\">B⃗<\/text><line class=\"vec c-r\" x1=\"85\" y1=\"145\" x2=\"165\" y2=\"35\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-b t-r\" x=\"155\" y=\"52\">I<\/text><text class=\"tx tx-b t-o\" x=\"142\" y=\"102\">α<\/text><rect class=\"ln f-w\" x=\"240\" y=\"26\" width=\"162\" height=\"132\"/><text class=\"tx tx-c tx-b t-b\" x=\"321\" y=\"52\">B = 0,4 T<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"76\">I = 2 A<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"98\">L = 0,5 m<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"120\">α = ?<\/text><text class=\"tx tx-c tx-b t-r\" x=\"321\" y=\"146\">F = 0,2 N<\/text><\/svg>", "dap_an": "A"}, {"id": "C3-BTH-08", "nhom": "hieu", "bai": "tt2", "muc_do": "TH", "de": "Một khung dây phẳng diện tích S = 20 cm<sup>2<\/sup> gồm N = 100 vòng dây đặt trong từ trường đều có cảm ứng từ B = 0,5 T sao cho vectơ cảm ứng từ vuông góc với mặt phẳng khung dây. Tính từ thông Φ qua khung dây.<br>A. 0,05 Wb.<br>B. 0,10 Wb.<br>C. 0,20 Wb.<br>D. 1,00 Wb.", "hinh": "<svg viewBox=\"0 0 420 180\" role=\"img\" aria-label=\"Khung dây đặt trong từ trường đều có vectơ cảm ứng từ B hợp với pháp tuyến n góc alpha\" xmlns=\"http://www.w3.org/2000/svg\"><polyline class=\"ln c-g f-c\" points=\"75.0,42.0 165.0,58.0 150.0,148.0 60.0,132.0 75.0,42.0\"/><line class=\"vec c-g\" x1=\"112\" y1=\"95\" x2=\"185\" y2=\"95\" marker-end=\"url(#m-g)\"/><text class=\"tx tx-b t-g\" x=\"194\" y=\"99\">n⃗<\/text><line class=\"vec c-b\" x1=\"112\" y1=\"95\" x2=\"176\" y2=\"52\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"186\" y=\"50\">B⃗<\/text><text class=\"tx tx-b t-o\" x=\"150\" y=\"84\">α<\/text><rect class=\"ln f-w\" x=\"226\" y=\"22\" width=\"178\" height=\"140\"/><text class=\"tx tx-c tx-b t-g\" x=\"315\" y=\"48\">N = 100 vòng<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"72\">B = 0,5 T<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"94\">S = 20 cm²<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"116\">α = (n⃗, B⃗) = 0°<\/text><text class=\"tx tx-c tx-b t-r\" x=\"315\" y=\"146\">Φ = ? Wb<\/text><\/svg>", "dap_an": "B"}, {"id": "C3-BTH-09", "nhom": "hieu", "bai": "tt2", "muc_do": "TH", "de": "Một khung dây diện tích S = 50 cm<sup>2<\/sup> gồm N = 200 vòng đặt trong từ trường đều B = 0,2 T. Vectơ cảm ứng từ B⃗ hợp với vectơ pháp tuyến n⃗ của khung góc α = 60°. Tính từ thông qua khung dây.<br>A. 0,05 Wb.<br>B. 0,17 Wb.<br>C. 0,20 Wb.<br>D. 0,10 Wb.", "hinh": "<svg viewBox=\"0 0 420 180\" role=\"img\" aria-label=\"Khung dây đặt trong từ trường đều có vectơ cảm ứng từ B hợp với pháp tuyến n góc alpha\" xmlns=\"http://www.w3.org/2000/svg\"><polyline class=\"ln c-g f-c\" points=\"75.0,42.0 165.0,58.0 150.0,148.0 60.0,132.0 75.0,42.0\"/><line class=\"vec c-g\" x1=\"112\" y1=\"95\" x2=\"185\" y2=\"95\" marker-end=\"url(#m-g)\"/><text class=\"tx tx-b t-g\" x=\"194\" y=\"99\">n⃗<\/text><line class=\"vec c-b\" x1=\"112\" y1=\"95\" x2=\"176\" y2=\"52\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"186\" y=\"50\">B⃗<\/text><text class=\"tx tx-b t-o\" x=\"150\" y=\"84\">α<\/text><rect class=\"ln f-w\" x=\"226\" y=\"22\" width=\"178\" height=\"140\"/><text class=\"tx tx-c tx-b t-g\" x=\"315\" y=\"48\">N = 200 vòng<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"72\">B = 0,2 T<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"94\">S = 50 cm²<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"116\">α = 60°<\/text><text class=\"tx tx-c tx-b t-r\" x=\"315\" y=\"146\">Φ = ? Wb<\/text><\/svg>", "dap_an": "D"}, {"id": "C3-BTH-10", "nhom": "hieu", "bai": "tt2", "muc_do": "TH", "de": "Một khung dây phẳng diện tích S = 40 cm<sup>2<\/sup> gồm N = 50 vòng đặt trong từ trường đều B = 0,4 T sao cho đường sức từ hợp với mặt phẳng khung dây một góc 30°. Tính từ thông gửi qua khung dây.<br>A. 0,04 Wb.<br>B. 0,07 Wb.<br>C. 0,08 Wb.<br>D. 0,02 Wb.", "hinh": "<svg viewBox=\"0 0 420 180\" role=\"img\" aria-label=\"Khung dây đặt trong từ trường đều có vectơ cảm ứng từ B hợp với pháp tuyến n góc alpha\" xmlns=\"http://www.w3.org/2000/svg\"><polyline class=\"ln c-g f-c\" points=\"75.0,42.0 165.0,58.0 150.0,148.0 60.0,132.0 75.0,42.0\"/><line class=\"vec c-g\" x1=\"112\" y1=\"95\" x2=\"185\" y2=\"95\" marker-end=\"url(#m-g)\"/><text class=\"tx tx-b t-g\" x=\"194\" y=\"99\">n⃗<\/text><line class=\"vec c-b\" x1=\"112\" y1=\"95\" x2=\"176\" y2=\"52\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"186\" y=\"50\">B⃗<\/text><text class=\"tx tx-b t-o\" x=\"150\" y=\"84\">α<\/text><rect class=\"ln f-w\" x=\"226\" y=\"22\" width=\"178\" height=\"140\"/><text class=\"tx tx-c tx-b t-g\" x=\"315\" y=\"48\">N = 50 vòng<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"72\">B = 0,4 T<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"94\">S = 40 cm²<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"116\">(B⃗, mặt khung) = 30°<\/text><text class=\"tx tx-c tx-b t-r\" x=\"315\" y=\"146\">Φ = ? Wb<\/text><\/svg>", "dap_an": "A"}, {"id": "C3-BTH-11", "nhom": "hieu", "bai": "tt2", "muc_do": "TH", "de": "Từ thông qua một mạch kín giảm đều từ 0,8 Wb xuống còn 0,2 Wb trong khoảng thời gian Δt = 0,3 s. Tính độ lớn suất điện động cảm ứng xuất hiện trong mạch.<br>A. 0,6 V.<br>B. 1,5 V.<br>C. 2,0 V.<br>D. 3,3 V.", "hinh": "<svg viewBox=\"0 0 420 178\" role=\"img\" aria-label=\"Đưa nam châm lại gần ống dây kín làm xuất hiện dòng điện cảm ứng\" xmlns=\"http://www.w3.org/2000/svg\"><rect class=\"ln f-a\" x=\"30\" y=\"62\" width=\"55\" height=\"36\"/><rect class=\"ln f-b\" x=\"85\" y=\"62\" width=\"55\" height=\"36\"/><text class=\"tx tx-c tx-b t-b\" x=\"57\" y=\"86\">S<\/text><text class=\"tx tx-c tx-b t-r\" x=\"112\" y=\"86\">N<\/text><line class=\"vec c-r\" x1=\"146\" y1=\"80\" x2=\"196\" y2=\"80\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-c tx-b t-r\" x=\"170\" y=\"68\">v⃗<\/text><rect class=\"ln f-g\" x=\"212\" y=\"48\" width=\"110\" height=\"64\"/><line class=\"ln c-o\" x1=\"228\" y1=\"48\" x2=\"236\" y2=\"112\"/><line class=\"ln c-o\" x1=\"246\" y1=\"48\" x2=\"254\" y2=\"112\"/><line class=\"ln c-o\" x1=\"264\" y1=\"48\" x2=\"272\" y2=\"112\"/><line class=\"ln c-o\" x1=\"282\" y1=\"48\" x2=\"290\" y2=\"112\"/><line class=\"ln c-o\" x1=\"300\" y1=\"48\" x2=\"308\" y2=\"112\"/><line class=\"ln\" x1=\"228\" y1=\"112\" x2=\"228\" y2=\"148\"/><line class=\"ln\" x1=\"308\" y1=\"112\" x2=\"308\" y2=\"148\"/><line class=\"ln\" x1=\"228\" y1=\"148\" x2=\"308\" y2=\"148\"/><circle class=\"ln f-w\" cx=\"268\" cy=\"148\" r=\"18\"/><text class=\"tx tx-c tx-b t-b\" x=\"268\" y=\"153\">G<\/text><text class=\"tx tx-c tx-b t-r\" x=\"365\" y=\"84\">ΔΦ ≠ 0<\/text><text class=\"tx tx-c tx-s\" x=\"365\" y=\"104\">→ có I_c<\/text><\/svg>", "dap_an": "C"}, {"id": "C3-BTH-12", "nhom": "hieu", "bai": "tt2", "muc_do": "TH", "de": "Một khung dây kín có N = 200 vòng, diện tích mỗi vòng S = 30 cm<sup>2<\/sup> đặt vuông góc với từ trường đều. Trong thời gian 0,2 s, cảm ứng từ tăng đều từ 0,1 T lên 0,5 T. Tính độ lớn suất điện động cảm ứng trong khung.<br>A. 0,6 V.<br>B. 1,2 V.<br>C. 1,8 V.<br>D. 2,4 V.", "hinh": "<svg viewBox=\"0 0 420 188\" role=\"img\" aria-label=\"Đồ thị biểu diễn sự biến thiên của cảm ứng từ B theo thời gian t\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"ln\" x1=\"58\" y1=\"155\" x2=\"385\" y2=\"155\" marker-end=\"url(#m-i)\"/><line class=\"ln\" x1=\"58\" y1=\"155\" x2=\"58\" y2=\"20\" marker-end=\"url(#m-i)\"/><text class=\"tx tx-c tx-s\" x=\"58\" y=\"173\">O<\/text><text class=\"tx tx-r\" x=\"382\" y=\"145\">t (s)<\/text><text class=\"tx\" x=\"68\" y=\"22\">B (T)<\/text><line class=\"ln c-b\" x1=\"58\" y1=\"135\" x2=\"290\" y2=\"45\"/><line class=\"ln-d\" x1=\"290\" y1=\"45\" x2=\"290\" y2=\"155\"/><line class=\"ln-d\" x1=\"58\" y1=\"45\" x2=\"290\" y2=\"45\"/><text class=\"tx tx-r tx-b\" x=\"50\" y=\"139\">0.1<\/text><text class=\"tx tx-r tx-b\" x=\"50\" y=\"49\">0.5<\/text><text class=\"tx tx-c tx-b\" x=\"290\" y=\"172\">0.2<\/text><circle class=\"dot-r\" cx=\"58.0\" cy=\"135.0\" r=\"5\"/><circle class=\"dot-b\" cx=\"290.0\" cy=\"45.0\" r=\"5\"/><\/svg>", "dap_an": "B"}, {"id": "C3-BTH-13", "nhom": "hieu", "bai": "tt2", "muc_do": "TH", "de": "Một thanh kim loại dài L = 0,5 m chuyển động thẳng đều với vận tốc v = 4 m/s trong từ trường đều B = 0,3 T sao cho vectơ vận tốc vuông góc với thanh và vuông góc với đường sức từ. Tính độ lớn suất điện động cảm ứng xuất hiện ở hai đầu thanh.<br>A. 0,3 V.<br>B. 0,4 V.<br>C. 0,8 V.<br>D. 0,6 V.", "hinh": "<svg viewBox=\"0 0 420 178\" role=\"img\" aria-label=\"Thanh dẫn MN trượt trên hai thanh ray song song trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"ln\" x1=\"45\" y1=\"42\" x2=\"215\" y2=\"42\"/><line class=\"ln\" x1=\"45\" y1=\"132\" x2=\"215\" y2=\"132\"/><line class=\"ln\" x1=\"45\" y1=\"42\" x2=\"45\" y2=\"70\"/><line class=\"ln\" x1=\"45\" y1=\"104\" x2=\"45\" y2=\"132\"/><rect class=\"ln f-b\" x=\"35\" y=\"70\" width=\"20\" height=\"34\"/><text class=\"tx tx-r tx-b t-o\" x=\"24\" y=\"92\">R<\/text><line class=\"vec c-r\" x1=\"145\" y1=\"36\" x2=\"145\" y2=\"138\"/><text class=\"tx tx-c tx-b\" x=\"145\" y=\"28\">M<\/text><text class=\"tx tx-c tx-b\" x=\"145\" y=\"156\">N<\/text><line class=\"vec c-r\" x1=\"148\" y1=\"87\" x2=\"198\" y2=\"87\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-c tx-b t-r\" x=\"182\" y=\"76\">v⃗<\/text><text class=\"tx tx-c t-b\" x=\"82\" y=\"66\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"82\" y=\"114\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"114\" y=\"66\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"114\" y=\"114\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"178\" y=\"66\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"178\" y=\"114\">⊗<\/text><rect class=\"ln f-w\" x=\"232\" y=\"26\" width=\"172\" height=\"136\"/><text class=\"tx tx-c tx-b\" x=\"318\" y=\"52\">L = 0,5 m<\/text><text class=\"tx tx-c tx-s t-b\" x=\"318\" y=\"76\">B = 0,3 T<\/text><text class=\"tx tx-c tx-s\" x=\"318\" y=\"98\">v = 4 m/s<\/text><text class=\"tx tx-c tx-s\" x=\"318\" y=\"120\">Mạch hở<\/text><text class=\"tx tx-c tx-b t-r\" x=\"318\" y=\"146\">|e_c| = ? V<\/text><\/svg>", "dap_an": "D"}, {"id": "C3-BTH-14", "nhom": "hieu", "bai": "tt2", "muc_do": "TH", "de": "Một khung dây kín có điện trở R = 4 Ω. Trong thời gian Δt = 0,5 s, từ thông qua khung biến thiên một lượng |ΔΦ| = 1,2 Wb. Tính cường độ dòng điện cảm ứng I<sub>c<\/sub> chạy trong khung dây.<br>A. 0,6 A.<br>B. 0,3 A.<br>C. 1,2 A.<br>D. 2,4 A.", "hinh": "<svg viewBox=\"0 0 420 178\" role=\"img\" aria-label=\"Đưa nam châm lại gần ống dây kín làm xuất hiện dòng điện cảm ứng\" xmlns=\"http://www.w3.org/2000/svg\"><rect class=\"ln f-a\" x=\"30\" y=\"62\" width=\"55\" height=\"36\"/><rect class=\"ln f-b\" x=\"85\" y=\"62\" width=\"55\" height=\"36\"/><text class=\"tx tx-c tx-b t-b\" x=\"57\" y=\"86\">S<\/text><text class=\"tx tx-c tx-b t-r\" x=\"112\" y=\"86\">N<\/text><line class=\"vec c-r\" x1=\"146\" y1=\"80\" x2=\"196\" y2=\"80\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-c tx-b t-r\" x=\"170\" y=\"68\">v⃗<\/text><rect class=\"ln f-g\" x=\"212\" y=\"48\" width=\"110\" height=\"64\"/><line class=\"ln c-o\" x1=\"228\" y1=\"48\" x2=\"236\" y2=\"112\"/><line class=\"ln c-o\" x1=\"246\" y1=\"48\" x2=\"254\" y2=\"112\"/><line class=\"ln c-o\" x1=\"264\" y1=\"48\" x2=\"272\" y2=\"112\"/><line class=\"ln c-o\" x1=\"282\" y1=\"48\" x2=\"290\" y2=\"112\"/><line class=\"ln c-o\" x1=\"300\" y1=\"48\" x2=\"308\" y2=\"112\"/><line class=\"ln\" x1=\"228\" y1=\"112\" x2=\"228\" y2=\"148\"/><line class=\"ln\" x1=\"308\" y1=\"112\" x2=\"308\" y2=\"148\"/><line class=\"ln\" x1=\"228\" y1=\"148\" x2=\"308\" y2=\"148\"/><circle class=\"ln f-w\" cx=\"268\" cy=\"148\" r=\"18\"/><text class=\"tx tx-c tx-b t-b\" x=\"268\" y=\"153\">G<\/text><text class=\"tx tx-c tx-b t-r\" x=\"365\" y=\"84\">ΔΦ ≠ 0<\/text><text class=\"tx tx-c tx-s\" x=\"365\" y=\"104\">→ có I_c<\/text><\/svg>", "dap_an": "A"}], "van_dung": [{"id": "C3-BTVD-01", "nhom": "van_dung", "bai": "tt1", "muc_do": "VD", "de": "Một thanh đồng thẳng dài L = 0,5 m, khối lượng m = 40 g được treo nằm ngang bằng hai sợi dây mảnh, nhẹ trong từ trường đều B = 0,4 T có đường sức nằm ngang vuông góc với thanh. Cho dòng điện I chạy qua thanh sao cho lực từ hướng thẳng đứng lên trên và làm lực căng của hai sợi dây bằng không. Lấy g = 10 m/s<sup>2<\/sup>. Tính cường độ dòng điện I.<br>A. 1,0 A.<br>B. 2,0 A.<br>C. 2,5 A.<br>D. 4,0 A.", "hinh": "<svg viewBox=\"0 0 420 180\" role=\"img\" aria-label=\"Thanh dẫn nằm ngang được treo bằng hai dây nhẹ trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"ln\" x1=\"50\" y1=\"22\" x2=\"210\" y2=\"22\"/><line class=\"ln\" x1=\"80\" y1=\"22\" x2=\"80\" y2=\"112\"/><line class=\"ln\" x1=\"180\" y1=\"22\" x2=\"180\" y2=\"112\"/><text class=\"tx tx-r tx-b t-g\" x=\"68\" y=\"68\">T⃗<\/text><text class=\"tx tx-b t-g\" x=\"192\" y=\"68\">T⃗<\/text><rect class=\"ln c-r f-b\" x=\"65\" y=\"112\" width=\"130\" height=\"14\"/><line class=\"vec c-o\" x1=\"130\" y1=\"126\" x2=\"130\" y2=\"166\" marker-end=\"url(#m-o)\"/><text class=\"tx tx-b t-o\" x=\"144\" y=\"158\">P⃗<\/text><text class=\"tx tx-c t-b\" x=\"95\" y=\"96\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"130\" y=\"96\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"165\" y=\"96\">⊗<\/text><text class=\"tx tx-c tx-s t-b\" x=\"130\" y=\"46\">B⃗ (vuông góc)<\/text><rect class=\"ln f-w\" x=\"232\" y=\"26\" width=\"172\" height=\"136\"/><text class=\"tx tx-c tx-b\" x=\"318\" y=\"54\">m = 40 g, g = 10 m/s²<\/text><text class=\"tx tx-c tx-s\" x=\"318\" y=\"80\">L = 0,5 m<\/text><text class=\"tx tx-c tx-s t-b\" x=\"318\" y=\"104\">B = 0,4 T (F_từ ↑)<\/text><text class=\"tx tx-c tx-b t-r\" x=\"318\" y=\"138\">T = 0 ⇒ I = ? A<\/text><\/svg>", "dap_an": "B"}, {"id": "C3-BTVD-02", "nhom": "van_dung", "bai": "tt1", "muc_do": "VD", "de": "Một thanh dẫn điện nằm ngang dài L = 0,4 m, khối lượng m = 50 g được treo bằng hai dây nhẹ thẳng đứng trong từ trường đều nằm ngang vuông góc với thanh có B = 0,25 T. Cho dòng điện I = 3 A chạy qua thanh sao cho lực từ hướng thẳng đứng xuống dưới. Lấy g = 10 m/s<sup>2<\/sup>. Tính lực căng T của MỖI sợi dây treo.<br>A. 0,1 N.<br>B. 0,2 N.<br>C. 0,4 N.<br>D. 0,8 N.", "hinh": "<svg viewBox=\"0 0 420 180\" role=\"img\" aria-label=\"Thanh dẫn nằm ngang được treo bằng hai dây nhẹ trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"ln\" x1=\"50\" y1=\"22\" x2=\"210\" y2=\"22\"/><line class=\"ln\" x1=\"80\" y1=\"22\" x2=\"80\" y2=\"112\"/><line class=\"ln\" x1=\"180\" y1=\"22\" x2=\"180\" y2=\"112\"/><text class=\"tx tx-r tx-b t-g\" x=\"68\" y=\"68\">T⃗<\/text><text class=\"tx tx-b t-g\" x=\"192\" y=\"68\">T⃗<\/text><rect class=\"ln c-r f-b\" x=\"65\" y=\"112\" width=\"130\" height=\"14\"/><line class=\"vec c-o\" x1=\"130\" y1=\"126\" x2=\"130\" y2=\"166\" marker-end=\"url(#m-o)\"/><text class=\"tx tx-b t-o\" x=\"144\" y=\"158\">P⃗<\/text><text class=\"tx tx-c t-b\" x=\"95\" y=\"96\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"130\" y=\"96\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"165\" y=\"96\">⊗<\/text><text class=\"tx tx-c tx-s t-b\" x=\"130\" y=\"46\">B⃗ (vuông góc)<\/text><rect class=\"ln f-w\" x=\"232\" y=\"26\" width=\"172\" height=\"136\"/><text class=\"tx tx-c tx-b\" x=\"318\" y=\"54\">m = 50 g, I = 3 A<\/text><text class=\"tx tx-c tx-s\" x=\"318\" y=\"80\">L = 0,4 m<\/text><text class=\"tx tx-c tx-s t-b\" x=\"318\" y=\"104\">B = 0,25 T (F_từ ↓)<\/text><text class=\"tx tx-c tx-b t-r\" x=\"318\" y=\"138\">Lực căng mỗi dây T = ?<\/text><\/svg>", "dap_an": "C"}, {"id": "C3-BTVD-03", "nhom": "van_dung", "bai": "tt1", "muc_do": "VD", "de": "Một thanh nhôm dài L = 0,5 m, khối lượng m = 100 g nằm ngang vuông góc trên hai thanh ray song song trong từ trường đều thẳng đứng có B = 0,4 T. Hệ số ma sát trượt giữa thanh và ray là μ = 0,2; lấy g = 10 m/s<sup>2<\/sup>. Tính cường độ dòng điện tối thiểu I chạy qua thanh để thanh bắt đầu trượt trên ray.<br>A. 1,0 A.<br>B. 2,0 A.<br>C. 0,5 A.<br>D. 1,5 A.", "hinh": "<svg viewBox=\"0 0 420 175\" role=\"img\" aria-label=\"Đoạn dây dẫn mang dòng điện đặt trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"vec c-b\" x1=\"30\" y1=\"36\" x2=\"220\" y2=\"36\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"72\" x2=\"220\" y2=\"72\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"108\" x2=\"220\" y2=\"108\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"144\" x2=\"220\" y2=\"144\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"198\" y=\"28\">B⃗<\/text><line class=\"vec c-r\" x1=\"85\" y1=\"145\" x2=\"165\" y2=\"35\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-b t-r\" x=\"155\" y=\"52\">I<\/text><text class=\"tx tx-b t-o\" x=\"142\" y=\"102\">α<\/text><rect class=\"ln f-w\" x=\"240\" y=\"26\" width=\"162\" height=\"132\"/><text class=\"tx tx-c tx-b t-b\" x=\"321\" y=\"52\">B = 0,4 T (thẳng đứng)<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"76\">m = 100 g, μ = 0,2<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"98\">L = 0,5 m<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"120\">F_từ = F_ms<\/text><text class=\"tx tx-c tx-b t-r\" x=\"321\" y=\"146\">I_min = ? A<\/text><\/svg>", "dap_an": "A"}, {"id": "C3-BTVD-04", "nhom": "van_dung", "bai": "tt1", "muc_do": "VD", "de": "Một thanh dẫn dài L = 0,5 m, khối lượng m = 60 g treo bằng hai dây nhẹ trong từ trường đều thẳng đứng B = 0,6 T. Khi cho dòng điện I = 2 A chạy qua thanh thì dây treo lệch khỏi phương thẳng đứng một góc θ. Lấy g = 10 m/s<sup>2<\/sup>. Tính góc lệch θ.<br>A. 30°.<br>B. 60°.<br>C. 37°.<br>D. 45°.", "hinh": "<svg viewBox=\"0 0 420 180\" role=\"img\" aria-label=\"Thanh dẫn nằm ngang được treo bằng hai dây nhẹ trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"ln\" x1=\"50\" y1=\"22\" x2=\"210\" y2=\"22\"/><line class=\"ln\" x1=\"80\" y1=\"22\" x2=\"80\" y2=\"112\"/><line class=\"ln\" x1=\"180\" y1=\"22\" x2=\"180\" y2=\"112\"/><text class=\"tx tx-r tx-b t-g\" x=\"68\" y=\"68\">T⃗<\/text><text class=\"tx tx-b t-g\" x=\"192\" y=\"68\">T⃗<\/text><rect class=\"ln c-r f-b\" x=\"65\" y=\"112\" width=\"130\" height=\"14\"/><line class=\"vec c-o\" x1=\"130\" y1=\"126\" x2=\"130\" y2=\"166\" marker-end=\"url(#m-o)\"/><text class=\"tx tx-b t-o\" x=\"144\" y=\"158\">P⃗<\/text><text class=\"tx tx-c t-b\" x=\"95\" y=\"96\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"130\" y=\"96\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"165\" y=\"96\">⊗<\/text><text class=\"tx tx-c tx-s t-b\" x=\"130\" y=\"46\">B⃗ (vuông góc)<\/text><rect class=\"ln f-w\" x=\"232\" y=\"26\" width=\"172\" height=\"136\"/><text class=\"tx tx-c tx-b\" x=\"318\" y=\"54\">m = 60 g, I = 2 A<\/text><text class=\"tx tx-c tx-s\" x=\"318\" y=\"80\">L = 0,5 m<\/text><text class=\"tx tx-c tx-s t-b\" x=\"318\" y=\"104\">B = 0,6 T (F_từ ngang)<\/text><text class=\"tx tx-c tx-b t-r\" x=\"318\" y=\"138\">tan θ = F/P ⇒ θ = ?<\/text><\/svg>", "dap_an": "D"}, {"id": "C3-BTVD-05", "nhom": "van_dung", "bai": "tt1", "muc_do": "VD", "de": "Một khung dây hình chữ nhật ABCD gồm 10 vòng dây, cạnh AB = 20 cm, đặt trong từ trường đều B = 0,5 T sao cho cạnh AB vuông góc với các đường sức từ. Cho dòng điện I = 2 A chạy qua khung. Tính tổng độ lớn lực từ tác dụng lên cạnh AB của cả 10 vòng dây.<br>A. 0,2 N.<br>B. 1,0 N.<br>C. 2,0 N.<br>D. 4,0 N.", "hinh": "<svg viewBox=\"0 0 420 175\" role=\"img\" aria-label=\"Đoạn dây dẫn mang dòng điện đặt trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"vec c-b\" x1=\"30\" y1=\"36\" x2=\"220\" y2=\"36\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"72\" x2=\"220\" y2=\"72\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"108\" x2=\"220\" y2=\"108\" marker-end=\"url(#m-b)\"/><line class=\"vec c-b\" x1=\"30\" y1=\"144\" x2=\"220\" y2=\"144\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"198\" y=\"28\">B⃗<\/text><line class=\"vec c-r\" x1=\"125\" y1=\"28\" x2=\"125\" y2=\"152\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-b t-r\" x=\"138\" y=\"52\">I<\/text><rect class=\"ln f-w\" x=\"240\" y=\"26\" width=\"162\" height=\"132\"/><text class=\"tx tx-c tx-b t-b\" x=\"321\" y=\"52\">B = 0,5 T<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"76\">N = 10 vòng, I = 2 A<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"98\">AB = 20 cm<\/text><text class=\"tx tx-c tx-s\" x=\"321\" y=\"120\">α = 90°<\/text><text class=\"tx tx-c tx-b t-r\" x=\"321\" y=\"146\">F_AB = ? N<\/text><\/svg>", "dap_an": "C"}, {"id": "C3-BTVD-06", "nhom": "van_dung", "bai": "tt2", "muc_do": "VD", "de": "Một thanh dẫn MN dài L = 0,5 m trượt đều với vận tốc v = 6 m/s trên hai thanh ray song song nhẵn, nối kín qua điện trở R = 3 Ω như hình bên. Từ trường đều B = 0,4 T vuông góc với mặt phẳng ray. Bỏ qua điện trở thanh và ray. Tính cường độ dòng điện cảm ứng I<sub>c<\/sub> và lực từ cản tác dụng lên thanh MN.<br>A. I<sub>c<\/sub> = 0,4 A và F<sub>cản<\/sub> = 0,08 N.<br>B. I<sub>c<\/sub> = 0,4 A và F<sub>cản<\/sub> = 0,16 N.<br>C. I<sub>c<\/sub> = 0,8 A và F<sub>cản<\/sub> = 0,16 N.<br>D. I<sub>c<\/sub> = 0,2 A và F<sub>cản<\/sub> = 0,04 N.", "hinh": "<svg viewBox=\"0 0 420 178\" role=\"img\" aria-label=\"Thanh dẫn MN trượt trên hai thanh ray song song trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"ln\" x1=\"45\" y1=\"42\" x2=\"215\" y2=\"42\"/><line class=\"ln\" x1=\"45\" y1=\"132\" x2=\"215\" y2=\"132\"/><line class=\"ln\" x1=\"45\" y1=\"42\" x2=\"45\" y2=\"70\"/><line class=\"ln\" x1=\"45\" y1=\"104\" x2=\"45\" y2=\"132\"/><rect class=\"ln f-b\" x=\"35\" y=\"70\" width=\"20\" height=\"34\"/><text class=\"tx tx-r tx-b t-o\" x=\"24\" y=\"92\">R<\/text><line class=\"vec c-r\" x1=\"145\" y1=\"36\" x2=\"145\" y2=\"138\"/><text class=\"tx tx-c tx-b\" x=\"145\" y=\"28\">M<\/text><text class=\"tx tx-c tx-b\" x=\"145\" y=\"156\">N<\/text><line class=\"vec c-r\" x1=\"148\" y1=\"87\" x2=\"198\" y2=\"87\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-c tx-b t-r\" x=\"182\" y=\"76\">v⃗<\/text><text class=\"tx tx-c t-b\" x=\"82\" y=\"66\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"82\" y=\"114\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"114\" y=\"66\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"114\" y=\"114\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"178\" y=\"66\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"178\" y=\"114\">⊗<\/text><rect class=\"ln f-w\" x=\"232\" y=\"26\" width=\"172\" height=\"136\"/><text class=\"tx tx-c tx-b\" x=\"318\" y=\"52\">L = 0,5 m<\/text><text class=\"tx tx-c tx-s t-b\" x=\"318\" y=\"76\">B = 0,4 T<\/text><text class=\"tx tx-c tx-s\" x=\"318\" y=\"98\">v = 6 m/s<\/text><text class=\"tx tx-c tx-s\" x=\"318\" y=\"120\">R = 3 Ω<\/text><text class=\"tx tx-c tx-b t-r\" x=\"318\" y=\"146\">I_c = ?; F_cản = ?<\/text><\/svg>", "dap_an": "A"}, {"id": "C3-BTVD-07", "nhom": "van_dung", "bai": "tt2", "muc_do": "VD", "de": "Một khung dây dẫn tròn gồm N = 100 vòng, diện tích mỗi vòng S = 50 cm<sup>2<\/sup>, điện trở R = 2 Ω đặt vuông góc với từ trường đều. Cảm ứng từ B giảm đều theo thời gian theo đồ thị hình bên (từ 0,8 T về 0,2 T trong 0,3 s). Tính cường độ dòng điện cảm ứng I<sub>c<\/sub> và nhiệt lượng tỏa ra trên khung trong 0,3 s đó.<br>A. I<sub>c<\/sub> = 0,5 A và Q = 0,30 J.<br>B. I<sub>c<\/sub> = 0,5 A và Q = 0,15 J.<br>C. I<sub>c<\/sub> = 1,0 A và Q = 0,60 J.<br>D. I<sub>c<\/sub> = 0,25 A và Q = 0,04 J.", "hinh": "<svg viewBox=\"0 0 420 188\" role=\"img\" aria-label=\"Đồ thị biểu diễn sự biến thiên của cảm ứng từ B theo thời gian t\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"ln\" x1=\"58\" y1=\"155\" x2=\"385\" y2=\"155\" marker-end=\"url(#m-i)\"/><line class=\"ln\" x1=\"58\" y1=\"155\" x2=\"58\" y2=\"20\" marker-end=\"url(#m-i)\"/><text class=\"tx tx-c tx-s\" x=\"58\" y=\"173\">O<\/text><text class=\"tx tx-r\" x=\"382\" y=\"145\">t (s)<\/text><text class=\"tx\" x=\"68\" y=\"22\">B (T)<\/text><line class=\"ln c-b\" x1=\"58\" y1=\"45\" x2=\"290\" y2=\"135\"/><line class=\"ln-d\" x1=\"290\" y1=\"135\" x2=\"290\" y2=\"155\"/><line class=\"ln-d\" x1=\"58\" y1=\"135\" x2=\"290\" y2=\"135\"/><text class=\"tx tx-r tx-b\" x=\"50\" y=\"49\">0.8<\/text><text class=\"tx tx-r tx-b\" x=\"50\" y=\"139\">0.2<\/text><text class=\"tx tx-c tx-b\" x=\"290\" y=\"172\">0.3<\/text><circle class=\"dot-r\" cx=\"58.0\" cy=\"45.0\" r=\"5\"/><circle class=\"dot-b\" cx=\"290.0\" cy=\"135.0\" r=\"5\"/><\/svg>", "dap_an": "B"}, {"id": "C3-BTVD-08", "nhom": "van_dung", "bai": "tt2", "muc_do": "VD", "de": "Một khung dây phẳng diện tích S = 200 cm<sup>2<\/sup> gồm N = 100 vòng quay đều với tốc độ góc ω = 100 rad/s quanh trục đối xứng vuông góc với từ trường đều B = 0,2 T. Tính suất điện động cực đại E<sub>0<\/sub> và suất điện động hiệu dụng E trong khung (làm tròn đến 1 chữ số thập phân).<br>A. E<sub>0<\/sub> = 20 V và E ≈ 14,1 V.<br>B. E<sub>0<\/sub> = 40 V và E ≈ 20,0 V.<br>C. E<sub>0<\/sub> = 40 V và E ≈ 56,6 V.<br>D. E<sub>0<\/sub> = 40 V và E ≈ 28,3 V.", "hinh": "<svg viewBox=\"0 0 420 180\" role=\"img\" aria-label=\"Khung dây đặt trong từ trường đều có vectơ cảm ứng từ B hợp với pháp tuyến n góc alpha\" xmlns=\"http://www.w3.org/2000/svg\"><polyline class=\"ln c-g f-c\" points=\"75.0,42.0 165.0,58.0 150.0,148.0 60.0,132.0 75.0,42.0\"/><line class=\"vec c-g\" x1=\"112\" y1=\"95\" x2=\"185\" y2=\"95\" marker-end=\"url(#m-g)\"/><text class=\"tx tx-b t-g\" x=\"194\" y=\"99\">n⃗<\/text><line class=\"vec c-b\" x1=\"112\" y1=\"95\" x2=\"176\" y2=\"52\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"186\" y=\"50\">B⃗<\/text><text class=\"tx tx-b t-o\" x=\"150\" y=\"84\">α<\/text><rect class=\"ln f-w\" x=\"226\" y=\"22\" width=\"178\" height=\"140\"/><text class=\"tx tx-c tx-b t-g\" x=\"315\" y=\"48\">N = 100 vòng<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"72\">B = 0,2 T<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"94\">S = 200 cm²<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"116\">ω = 100 rad/s<\/text><text class=\"tx tx-c tx-b t-r\" x=\"315\" y=\"146\">E₀ = ?; E = ?<\/text><\/svg>", "dap_an": "D"}, {"id": "C3-BTVD-09", "nhom": "van_dung", "bai": "tt2", "muc_do": "VD", "de": "Một khung dây dẫn kín hình vuông cạnh a = 10 cm gồm N = 200 vòng, điện trở R = 5 Ω đặt vuông góc với từ trường đều B = 0,4 T. Người ta quay khung một góc 90° (để mặt phẳng khung song song với đường sức từ) trong thời gian Δt = 0,1 s. Tính suất điện động cảm ứng trung bình và điện lượng chuyển qua tiết diện dây trong thời gian đó.<br>A. |e<sub>c<\/sub>| = 4 V và q = 0,08 C.<br>B. |e<sub>c<\/sub>| = 8 V và q = 0,80 C.<br>C. |e<sub>c<\/sub>| = 8 V và q = 0,16 C.<br>D. |e<sub>c<\/sub>| = 16 V và q = 0,32 C.", "hinh": "<svg viewBox=\"0 0 420 180\" role=\"img\" aria-label=\"Khung dây đặt trong từ trường đều có vectơ cảm ứng từ B hợp với pháp tuyến n góc alpha\" xmlns=\"http://www.w3.org/2000/svg\"><polyline class=\"ln c-g f-c\" points=\"75.0,42.0 165.0,58.0 150.0,148.0 60.0,132.0 75.0,42.0\"/><line class=\"vec c-g\" x1=\"112\" y1=\"95\" x2=\"185\" y2=\"95\" marker-end=\"url(#m-g)\"/><text class=\"tx tx-b t-g\" x=\"194\" y=\"99\">n⃗<\/text><line class=\"vec c-b\" x1=\"112\" y1=\"95\" x2=\"176\" y2=\"52\" marker-end=\"url(#m-b)\"/><text class=\"tx tx-b t-b\" x=\"186\" y=\"50\">B⃗<\/text><text class=\"tx tx-b t-o\" x=\"150\" y=\"84\">α<\/text><rect class=\"ln f-w\" x=\"226\" y=\"22\" width=\"178\" height=\"140\"/><text class=\"tx tx-c tx-b t-g\" x=\"315\" y=\"48\">N = 200, a = 10 cm<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"72\">B = 0,4 T, R = 5 Ω<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"94\">Quay 90° trong 0,1 s<\/text><text class=\"tx tx-c tx-s\" x=\"315\" y=\"116\">α: 0° → 90°<\/text><text class=\"tx tx-c tx-b t-r\" x=\"315\" y=\"146\">|e_c| = ?; q = ?<\/text><\/svg>", "dap_an": "C"}, {"id": "C3-BTVD-10", "nhom": "van_dung", "bai": "tt2", "muc_do": "VD", "de": "Một thanh kim loại dài L = 0,4 m trượt đều với vận tốc v = 5 m/s trên hai thanh ray song song nhẵn đặt trong từ trường đều B = 0,5 T vuông góc với mặt phẳng ray; hai ray nối qua điện trở R = 2 Ω (bỏ qua điện trở thanh và ray). Tính công suất cơ học cần thiết để kéo thanh chuyển động đều.<br>A. 0,25 W.<br>B. 0,50 W.<br>C. 1,00 W.<br>D. 2,00 W.", "hinh": "<svg viewBox=\"0 0 420 178\" role=\"img\" aria-label=\"Thanh dẫn MN trượt trên hai thanh ray song song trong từ trường đều\" xmlns=\"http://www.w3.org/2000/svg\"><line class=\"ln\" x1=\"45\" y1=\"42\" x2=\"215\" y2=\"42\"/><line class=\"ln\" x1=\"45\" y1=\"132\" x2=\"215\" y2=\"132\"/><line class=\"ln\" x1=\"45\" y1=\"42\" x2=\"45\" y2=\"70\"/><line class=\"ln\" x1=\"45\" y1=\"104\" x2=\"45\" y2=\"132\"/><rect class=\"ln f-b\" x=\"35\" y=\"70\" width=\"20\" height=\"34\"/><text class=\"tx tx-r tx-b t-o\" x=\"24\" y=\"92\">R<\/text><line class=\"vec c-r\" x1=\"145\" y1=\"36\" x2=\"145\" y2=\"138\"/><text class=\"tx tx-c tx-b\" x=\"145\" y=\"28\">M<\/text><text class=\"tx tx-c tx-b\" x=\"145\" y=\"156\">N<\/text><line class=\"vec c-r\" x1=\"148\" y1=\"87\" x2=\"198\" y2=\"87\" marker-end=\"url(#m-r)\"/><text class=\"tx tx-c tx-b t-r\" x=\"182\" y=\"76\">v⃗<\/text><text class=\"tx tx-c t-b\" x=\"82\" y=\"66\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"82\" y=\"114\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"114\" y=\"66\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"114\" y=\"114\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"178\" y=\"66\">⊗<\/text><text class=\"tx tx-c t-b\" x=\"178\" y=\"114\">⊗<\/text><rect class=\"ln f-w\" x=\"232\" y=\"26\" width=\"172\" height=\"136\"/><text class=\"tx tx-c tx-b\" x=\"318\" y=\"52\">L = 0,4 m<\/text><text class=\"tx tx-c tx-s t-b\" x=\"318\" y=\"76\">B = 0,5 T<\/text><text class=\"tx tx-c tx-s\" x=\"318\" y=\"98\">v = 5 m/s<\/text><text class=\"tx tx-c tx-s\" x=\"318\" y=\"120\">R = 2 Ω<\/text><text class=\"tx tx-c tx-b t-r\" x=\"318\" y=\"146\">𝒫_kéo = ? W<\/text><\/svg>", "dap_an": "B"}]}</script>
+<script>
+const BANK = JSON.parse(document.getElementById("bank-json").textContent);
+const POOL_LT_NB = BANK.ly_thuyet.filter(q => (q.muc_do || "").toUpperCase() === "NB");
+
+const S = {
+  phase: "start",   // start | testing | result
+  view: "slide",    // slide | all
+  fs: 22,
+  // Student info
+  hsName: "",
+  hsStt: "",
+  hsClass: "12A1",
+  // Current exam
+  examCode: "",
+  exam: [],
+  curIdx: 0,
+  picks: {},        // idx -> 'A'|'B'|'C'|'D'
+  usedIds: new Set(),
+  lastResult: null,
+  // Timer
+  tmMin: 10,
+  tmSec: 600,
+  tmElapsed: 0,
+  tmInt: null,
+  busy: false, warn: '', collected: false, sent: ''
+};
+
+/* ===== CHỐNG GIAN LẬN: 1 học sinh = 1 thiết bị (Apps Script) ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzLsnIrsvMomoqnGlMWsoV-PQ5EuEyz5fqU2rgRINZeaWFxJCJYIK5Z4YF_8Oqo0mqW/exec';
+const EXAM_ID = 'KT_MIENG_C3_VL12', HB_MS = 15000;
+const LS_DEV = 'dv_' + EXAM_ID, LS_ST = 'st_' + EXAM_ID;
+function devId(){
+  let d = '';
+  try { d = localStorage.getItem(LS_DEV) || ''; } catch(e){}
+  if(!d){ const m = document.cookie.match(new RegExp(LS_DEV + '=([^;]+)')); d = m ? m[1] : ''; }
+  if(!d) d = 'D' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  try { localStorage.setItem(LS_DEV, d); } catch(e){}
+  document.cookie = LS_DEV + '=' + d + ';max-age=31536000;path=/;SameSite=Lax';
+  return d;
+}
+function api(payload){
+  payload.exam = EXAM_ID; payload.deviceId = devId();
+  payload.ua = (navigator.userAgent || '').slice(0,140) + ' | ' + screen.width + 'x' + screen.height;
+  return fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload)}).then(r => r.json());
+}
+function keyOf(){ return EXAM_ID + '|' + (S.hsClass||'').replace(/\s+/g,'').toUpperCase() + '|' + (S.hsStt||'').trim(); }
+function saveState(){
+  if(S.phase !== 'testing') return;
+  try { localStorage.setItem(LS_ST, JSON.stringify({key:keyOf(), name:S.hsName, stt:S.hsStt, cls:S.hsClass,
+    exam:S.exam, code:S.examCode, picks:S.picks})); } catch(e){}
+}
+function loadState(){ try { return JSON.parse(localStorage.getItem(LS_ST) || 'null'); } catch(e){ return null; } }
+function clearState(){ try { localStorage.removeItem(LS_ST); } catch(e){} }
+let hbInt = null;
+function startHeartbeat(){
+  if(hbInt) clearInterval(hbInt);
+  hbInt = setInterval(() => {
+    if(S.phase !== 'testing'){ clearInterval(hbInt); hbInt = null; return; }
+    api({action:'ping', key:keyOf()}).then(r => { if(r && r.collect) finishExam(true, true); }).catch(() => {});
+  }, HB_MS);
+}
+function sendSubmit(){
+  const r = S.lastResult; S.sent = 'pending'; render();
+  api({action:'submit', key:keyOf(), student:r.name, stt:r.stt, lop:r.cls, score:r.total,
+       quizCode:r.code, collected:!!S.collected, auto:!!r.auto})
+    .then(x => { S.sent = (x && x.status === 'OK') ? 'ok' : 'fail'; render(); })
+    .catch(() => { S.sent = 'fail'; render(); });
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickFrom(pool, count){
+  let fresh = pool.filter(q => !S.usedIds.has(q.id));
+  if(fresh.length < count){
+    pool.forEach(q => S.usedIds.delete(q.id));
+    fresh = pool.slice();
+  }
+  const picked = shuffle(fresh).slice(0, count);
+  picked.forEach(q => S.usedIds.add(q.id));
+  return picked;
+}
+
+function buildRandomExam(){
+  // Rút ngẫu nhiên từ ngân hàng Chương 3 theo cấu trúc:
+  // 7 câu Lí thuyết Biết (3 Từ trường & Lực từ + 4 Từ thông & Cảm ứng điện từ)
+  // 2 câu Bài tập Hiểu (1 Từ trường & Lực từ + 1 Từ thông & Cảm ứng điện từ)
+  // 1 câu Bài tập Vận dụng
+  const lt = shuffle([
+    ...pickFrom(POOL_LT_NB.filter(q => q.bai === "tt1"), 3),
+    ...pickFrom(POOL_LT_NB.filter(q => q.bai === "tt2"), 4)
+  ]);
+  const hieu = shuffle([
+    ...pickFrom(BANK.hieu.filter(q => q.bai === "tt1"), 1),
+    ...pickFrom(BANK.hieu.filter(q => q.bai === "tt2"), 1)
+  ]);
+  const vd = pickFrom(BANK.van_dung, 1);
+
+  S.exam = [
+    ...lt.map(q => ({...q, loaiTxt: "Lí thuyết · Biết (1,0đ)"})),
+    ...hieu.map(q => ({...q, loaiTxt: "Bài tập · Hiểu (1,0đ)"})),
+    ...vd.map(q => ({...q, loaiTxt: "Bài tập · Vận dụng (1,0đ)"}))
+  ];
+  S.picks = {};
+  S.curIdx = 0;
+  S.lastResult = null;
+  S.examCode = "C3-TN-" + String(Math.floor(100 + Math.random()*900));
+}
+
+function beep(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 880; g.gain.value = 0.25;
+    o.start(); setTimeout(()=>{o.stop(); ctx.close();}, 550);
+  }catch(e){}
+}
+
+function stopTimer(){
+  if(S.tmInt){ clearInterval(S.tmInt); S.tmInt = null; }
+}
+
+function fmtTm(s){
+  return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+}
+
+function startExam(){
+  if(S.busy) return;
+  const name = (document.getElementById("f-name")?.value || S.hsName).trim();
+  const stt = (document.getElementById("f-stt")?.value || S.hsStt).trim();
+  const cls = (document.getElementById("f-cls")?.value || S.hsClass).trim();
+  if(!name || !stt || !cls){
+    alert("Vui lòng điền đầy đủ Họ và tên, Số thứ tự và Lớp trước khi Bắt đầu.");
+    return;
+  }
+  S.hsName = name; S.hsStt = stt; S.hsClass = cls;
+  if(!API_URL){ S.warn = 'Đề chưa kết nối máy chủ chống gian lận. Em báo giáo viên.'; render(); return; }
+  S.warn = ''; S.busy = true; render();
+  const key = keyOf();
+  api({action:'start', key, student:name, stt, lop:cls}).then(r => {
+    S.busy = false;
+    if(!r || r.status !== 'OK'){
+      const msgs = {
+        LOCKED: 'Tài khoản này đã được đăng nhập trên MỘT THIẾT BỊ KHÁC. Mở link trên thiết bị thứ hai hoặc nhờ người khác làm hộ là VI PHẠM và bài làm bị thu. Giáo viên sẽ kiểm tra.',
+        SUBMITTED: 'Em đã nộp bài rồi, không thể làm lại.',
+        COLLECTED: 'Bài làm của em đã bị thu do vi phạm quy chế. Em liên hệ giáo viên.'
+      };
+      S.warn = msgs[r && r.status] || 'Máy chủ từ chối yêu cầu. Em báo giáo viên.';
+      render(); return;
+    }
+    const sv = loadState();
+    if(sv && sv.key === key && sv.exam && sv.exam.length){   // làm tiếp cùng thiết bị
+      S.exam = sv.exam; S.examCode = sv.code; S.picks = sv.picks || {}; S.curIdx = 0; S.lastResult = null;
+    } else buildRandomExam();
+    S.collected = false; S.sent = '';
+    S.phase = "testing";
+    const el0 = Math.max(0, Math.floor((r.nowMs - r.startMs)/1000));
+    S.tmElapsed = el0; S.tmSec = Math.max(0, S.tmMin * 60 - el0);   // giờ do máy chủ tính
+    stopTimer();
+    S.tmInt = setInterval(() => {
+      S.tmSec = Math.max(0, S.tmSec - 1);
+      S.tmElapsed++;
+      const el = document.getElementById("tm-val");
+      if(el){
+        el.textContent = fmtTm(S.tmSec);
+        el.className = "timer-val" + (S.tmSec <= 60 ? " low" : "");
+      }
+      if(S.tmSec === 0){ beep(); finishExam(true); }
+    }, 1000);
+    startHeartbeat();
+    render();
+    window.scrollTo({top: 0});
+    if(S.tmSec === 0) finishExam(true);
+  }).catch(() => {
+    S.busy = false; S.warn = 'Không kết nối được máy chủ. Em kiểm tra mạng rồi bấm Bắt đầu lại.'; render();
+  });
+}
+
+function pickMCQ(i, opt){
+  if(S.phase !== "testing") return;
+  S.picks[i] = opt;
+  render();
+}
+
+function finishExam(isTimeout=false, collected=false){
+  const answered = Object.keys(S.picks).length;
+  if(!isTimeout && !collected){
+    if(!confirm(`Xác nhận nộp bài? (Đã chọn ${answered}/${S.exam.length} câu)`)) return;
+  }
+  stopTimer();
+  if(hbInt){ clearInterval(hbInt); hbInt = null; }
+  clearState();
+  S.collected = collected;
+
+  let ltOk = 0, hOk = 0, vdOk = 0;
+  S.exam.forEach((q, i) => {
+    if(S.picks[i] && S.picks[i] === q.dap_an){
+      if(q.nhom === "ly_thuyet") ltOk++;
+      else if(q.nhom === "hieu") hOk++;
+      else vdOk++;
+    }
+  });
+  const total = ltOk + hOk + vdOk;
+
+  S.lastResult = {
+    stt: S.hsStt,
+    name: S.hsName,
+    cls: S.hsClass,
+    code: S.examCode,
+    lt: ltOk,
+    h: hOk,
+    vd: vdOk,
+    total,
+    answered,
+    dur: fmtTm(S.tmElapsed),
+    auto: isTimeout
+  };
+  S.phase = "result";
+  render();
+  window.scrollTo({top: 0});
+  sendSubmit();
+}
+
+function backToStart(){
+  stopTimer();
+  S.collected = false; S.sent = ''; S.warn = '';
+  S.phase = "start";
+  S.hsName = "";
+  S.hsStt = "";
+  render();
+  window.scrollTo({top: 0});
+}
+
+function renderTopbar(){
+  const tb = document.getElementById("topbar");
+  const isTesting = (S.phase === "testing");
+  let h = `<span class="brand">⚡ KT MIỆNG TRẮC NGHIỆM · VL12 · CHƯƠNG 3</span>`;
+  if(isTesting){
+    h += `<span class="badge" style="background:var(--deb);color:var(--de);border-color:var(--de)">HS: ${S.hsName} · STT ${S.hsStt} · Lớp ${S.hsClass}</span>`;
+    h += `<button class="danger" onclick="finishExam(false)">⏹ Nộp bài</button>`;
+  }
+  h += `<button onclick="setFs(S.fs-2)" title="Giảm cỡ chữ">A−</button>`;
+  h += `<button onclick="setFs(22)" title="Cỡ chữ mặc định">${S.fs}</button>`;
+  h += `<button onclick="setFs(S.fs+2)" title="Tăng cỡ chữ">A+</button>`;
+  h += `<button onclick="toggleTheme()" title="Sáng / Tối">${document.documentElement.getAttribute("data-theme")==="dark"?"☀️":"🌙"}</button>`;
+  h += `<button onclick="toggleFS()" title="Toàn màn hình">⛶</button>`;
+  tb.innerHTML = h;
+}
+
+function renderStart(){
+  return `<div class="school-head">
+    <div>
+      <div class="school-meta">${BANK.meta.truong} · ${BANK.meta.to} · GV: ${BANK.meta.gv}</div>
+      <div class="school-title">${BANK.meta.tieu_de}</div>
+    </div>
+    <div class="pill-stat">
+      <span class="badge b-lt">7 Lí thuyết · Biết</span>
+      <span class="badge b-hieu">2 BT · Hiểu</span>
+      <span class="badge b-vd">1 BT · Vận dụng</span>
+    </div>
+  </div>
+  <section class="start-card">
+    <h2>📋 Thông tin học sinh kiểm tra miệng</h2>
+    <p style="font-size:.82rem;color:var(--muted);margin:0 0 .5rem">
+      Đề gồm <b>10 câu trắc nghiệm</b> rút ngẫu nhiên từ ngân hàng <b>Chương 3 (Từ trường &amp; Từ thông)</b> theo cấu trúc: 7 câu Lí thuyết Biết, 2 câu Bài tập Hiểu, 1 câu Bài tập Vận dụng. Thời gian làm bài mặc định <b>10 phút</b>. Điền thông tin rồi nhấn <b>BẮT ĐẦU</b> để tính giờ.
+    </p>
+    <div class="form-grid">
+      <div class="field full">
+        <label for="f-name">Họ và tên học sinh *</label>
+        <input id="f-name" type="text" placeholder="Ví dụ: Nguyễn Văn An" value="${S.hsName}" oninput="S.hsName=this.value">
+      </div>
+      <div class="field">
+        <label for="f-stt">Số thứ tự (STT) *</label>
+        <input id="f-stt" type="number" min="1" max="60" placeholder="Ví dụ: 15" value="${S.hsStt}" oninput="S.hsStt=this.value">
+      </div>
+      <div class="field">
+        <label for="f-cls">Lớp *</label>
+        <input id="f-cls" type="text" placeholder="Ví dụ: 12A1" value="${S.hsClass}" oninput="S.hsClass=this.value">
+      </div>
+
+    </div>
+    <p style="font-size:.78rem;color:var(--muted);margin:.6rem 0 0">Mỗi học sinh chỉ được làm trên MỘT thiết bị. Gửi link cho người khác làm hộ hoặc mở bài trên thiết bị thứ hai sẽ bị tính là vi phạm và bị thu bài.</p>
+    ${S.warn ? `<div style="margin:.6rem 0;padding:.6rem .8rem;border:2px solid #b42318;border-radius:10px;color:#b42318;font-weight:700;font-size:.85rem">⚠️ ${S.warn}</div>` : ''}
+    <button class="start-btn" onclick="startExam()" ${S.busy ? 'disabled' : ''}>${S.busy ? '⏳ Đang kiểm tra thiết bị…' : '▶ BẮT ĐẦU LÀM BÀI &amp; TÍNH GIỜ'}</button>
+  </section>`;
+}
+
+function renderCardTesting(q, i){
+  const pick = S.picks[i] || null;
+  const cls = q.nhom==="ly_thuyet" ? "t-lt" : (q.nhom==="hieu" ? "t-hieu" : "t-vd");
+  const bCls = q.nhom==="ly_thuyet" ? "b-lt" : (q.nhom==="hieu" ? "b-hieu" : "b-vd");
+
+  let h = `<article class="qcard ${cls}">
+    <div class="qhead">
+      <span class="qtitle">Câu ${i+1}/${S.exam.length}</span>
+      <span class="badge ${bCls}">${q.loaiTxt}</span>
+      <span class="badge b-cd">${BANK.chu_de[q.bai]}</span>
+    </div>
+    <div class="qgrid ${q.hinh ? "has-fig" : ""}">
+      <div class="qstem">${q.de}</div>
+      ${q.hinh ? `<div class="figbox">${q.hinh}</div>` : ""}
+    </div>
+    <div class="mcq-row">
+      <span style="font-size:.78rem;color:var(--muted);font-weight:700">Chọn phương án:</span>`;
+  ["A","B","C","D"].forEach(opt => {
+    const c = "mcq-btn" + (pick === opt ? " sel" : "");
+    h += `<button class="${c}" onclick="pickMCQ(${i},'${opt}')">${opt}</button>`;
+  });
+  h += `</div></article>`;
+  return h;
+}
+
+function renderTesting(){
+  const answered = Object.keys(S.picks).length;
+  let h = `<div class="status-bar">
+    <div>
+      <b>${S.hsName}</b> · STT: <b>${S.hsStt}</b> · Lớp: <b>${S.hsClass}</b> · Mã đề: <b>${S.examCode}</b> · Đã chọn: <b>${answered}/10</b>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" onclick="S.view=(S.view==='slide'?'all':'slide'); render()">${S.view==="slide"?"📋 Xem cả 10 câu":"🖥️ Chiếu từng câu"}</button>
+      <span id="tm-val" class="timer-val ${S.tmSec<=60?'low':''}">${fmtTm(S.tmSec)}</span>
+      <button class="btn danger" onclick="finishExam(false)">⏹ Nộp bài</button>
+    </div>
+  </div>`;
+
+  h += `<div class="qnav">`;
+  S.exam.forEach((q, idx) => {
+    let c = "qnum";
+    if(S.view === "slide" && idx === S.curIdx) c += " cur";
+    else if(S.picks[idx]) c += " picked";
+    const lbl = q.nhom==="ly_thuyet" ? "LT" : (q.nhom==="hieu" ? "H" : "VD");
+    h += `<button class="${c}" onclick="S.curIdx=${idx}; S.view='slide'; render()">${idx+1}·${lbl}</button>`;
+  });
+  h += `</div>`;
+
+  if(S.view === "slide"){
+    h += renderCardTesting(S.exam[S.curIdx], S.curIdx);
+    h += `<div class="slide-nav">
+      <button class="btn ghost" ${S.curIdx===0?"disabled":""} onclick="S.curIdx=Math.max(0,S.curIdx-1); render()">◀ Câu trước</button>
+      <span style="font-size:.76rem;color:var(--muted)">Dùng phím <b>← / →</b> để chuyển câu</span>
+      <button class="btn main" ${S.curIdx===S.exam.length-1?"disabled":""} onclick="S.curIdx=Math.min(S.exam.length-1,S.curIdx+1); render()">Câu tiếp ▶</button>
+    </div>`;
+  } else {
+    S.exam.forEach((q, idx) => { h += renderCardTesting(q, idx); });
+    h += `<div style="text-align:center;margin-top:1rem">
+      <button class="btn danger" style="font-size:1rem;padding:.6rem 1.8rem" onclick="finishExam(false)">⏹ NỘP BÀI &amp; XEM ĐIỂM</button>
+    </div>`;
+  }
+  return h;
+}
+
+function renderResult(){
+  const r = S.lastResult;
+  if(S.collected) return `<section class="result-card">
+    <h2 style="color:#b42318">⛔ BÀI LÀM ĐÃ BỊ THU · VI PHẠM QUY CHẾ</h2>
+    <p>Hệ thống phát hiện tài khoản này được đăng nhập trên thiết bị thứ hai (mở link / nhờ người khác làm hộ). Bài làm đã bị thu, giáo viên sẽ xử lí.</p>
+    <div class="res-info"><span>Họ và tên: <b>${r.name}</b></span><span>STT: <b>${r.stt}</b></span><span>Lớp: <b>${r.cls}</b></span></div>
+  </section>`;
+  const sentMsg = S.sent === 'pending' ? '⏳ Đang gửi bài lên hệ thống…' :
+    S.sent === 'ok' ? '✔ Bài làm đã được gửi và ghi nhận điểm.' :
+    '⚠️ Chưa gửi được bài. Em KHÔNG đóng trang, kiểm tra mạng rồi bấm gửi lại. <button class="btn main" onclick="sendSubmit()">🔁 Gửi lại bài</button>';
+  return `<div class="school-head">
+    <div>
+      <div class="school-meta">${BANK.meta.truong} · ${BANK.meta.to} · GV: ${BANK.meta.gv}</div>
+      <div class="school-title">${BANK.meta.tieu_de}</div>
+    </div>
+  </div>
+  <section class="result-card">
+    <h2>✅ KẾT QUẢ KIỂM TRA MIỆNG</h2>
+    <div class="res-info">
+      <span>Họ và tên: <b>${r.name}</b></span>
+      <span>STT: <b>${r.stt}</b></span>
+      <span>Lớp: <b>${r.cls}</b></span>
+      <span>Mã đề: <b>${r.code}</b></span>
+      <span>Thời gian làm: <b>${r.dur}</b></span>
+    </div>
+    <div class="score-circle">
+      <div class="score-num">${r.total.toFixed(1).replace(".",",")} / 10</div>
+      <div class="score-sub">Đúng ${r.total}/10 câu trắc nghiệm</div>
+    </div>
+    <div class="res-grid">
+      <div class="res-box">
+        <div class="rb-lbl">Lí thuyết (Biết)</div>
+        <div class="rb-val" style="color:var(--l2)">${r.lt} / 7 câu</div>
+      </div>
+      <div class="res-box">
+        <div class="rb-lbl">Bài tập (Hiểu)</div>
+        <div class="rb-val" style="color:var(--l1)">${r.h} / 2 câu</div>
+      </div>
+      <div class="res-box">
+        <div class="rb-lbl">Bài tập (Vận dụng)</div>
+        <div class="rb-val" style="color:var(--l3)">${r.vd} / 1 câu</div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:.85rem;margin:.6rem 0">${sentMsg}</p>
+    <div class="res-actions">
+      <button class="btn main" style="font-size:.95rem;padding:.55rem 1.4rem" onclick="backToStart()">🎲 Tạo đề mới (HS tiếp theo)</button>
+    </div>
+  </section>`;
+}
+
+function setFs(v){
+  S.fs = Math.max(16, Math.min(38, v));
+  document.documentElement.style.setProperty("--fs", S.fs + "px");
+  renderTopbar();
+}
+function toggleTheme(){
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  renderTopbar();
+}
+function toggleFS(){
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+
+function render(){
+  saveState();
+  renderTopbar();
+  const app = document.getElementById("app");
+  app.innerHTML = S.phase === "start" ? renderStart() : (S.phase === "testing" ? renderTesting() : renderResult());
+}
+
+document.addEventListener("keydown", e => {
+  if(e.target.tagName==="INPUT" || e.target.tagName==="SELECT") return;
+  if(S.phase==="testing" && S.view==="slide"){
+    if(e.key==="ArrowRight"){ S.curIdx=Math.min(S.exam.length-1,S.curIdx+1); render(); }
+    else if(e.key==="ArrowLeft"){ S.curIdx=Math.max(0,S.curIdx-1); render(); }
+  }
+});
+
+const _sv = loadState();
+if(_sv && _sv.key){ S.hsName=_sv.name; S.hsStt=_sv.stt; S.hsClass=_sv.cls; render(); startExam(); } else render();
+</script>
+</body>
+</html>
